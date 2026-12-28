@@ -1,9 +1,9 @@
 # Snowmelt
 
-Minecraft 服务器正版 + Yggdrasil 登录管理方案，高度自定义，附带黑、白名单功能。
+Minecraft 服务器正版 + Yggdrasil 登录管理方案，高度自定义，附带黑、白名单功能
 
 > [!NOTE]
-> 本项目部分由 LLM 辅助构建，经人工 Review。
+> 本项目部分由 LLM 辅助构建，经人工 Review
 
 ## 构建命令
 
@@ -12,6 +12,31 @@ pnpm install
 pnpm build # 构建 client
 pnpm start # 启动生产 server
 ```
+
+## 使用
+
+> [!WARNING]
+> 请将下述说明中的 `snowmelt.example.com` 替换为实际域名
+
+### 服务端
+
+服务端需要在代理端（若有）和后端服务器配置 [Authlib Injector](https://github.com/yushijinhun/authlib-injector) 才能正常使用该服务：
+
+```shell
+# 我们支持 Yggdrasil Discovery 端点，所以无需指定 /api/yggdrasil 路径
+java -javaagent:./authlib-injector.jar=https://snowmelt.example.com -jar server.jar
+```
+
+> [!NOTE]
+> 如果你需要在本地 Loopback 地址（e.g. `http://127.0.0.1:10888`）调试，请下载 Authlib Injector 的最新构建，而非最新 release
+
+### 客户端
+
+如果要使用第三方登录，请：
+  - 在验证服务地址中直接填写 `https://snowmelt.example.com`
+  - 使用邮箱作为用户名
+  
+若服务端在配置中启用了正版回退，则可以直接使用正版登录
 
 ## 支持的功能
 
@@ -26,4 +51,4 @@ pnpm start # 启动生产 server
 
 ## 协议
 
-本项目使用 [MITNC-1.1](/LICENSE) 协议。
+本项目使用 [MITNC-1.1](/LICENSE) 协议
