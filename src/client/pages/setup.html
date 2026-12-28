@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>初始化 - Snowmelt</title>
+    <link rel="stylesheet" href="../css/index.css" />
+    <script type="module" src="../ts/pages/setup.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+        <div class="site-shell">
+            <main id="main-content" class="page-main page-main--setup setup-panel">
+                <h1>初始化 Snowmelt</h1>
+
+                        <div class="status-stack">
+                            <p id="auth-loading" class="state-text" role="status">正在检查初始化状态…</p>
+                            <div id="auth-error" hidden>
+                                <s-alert id="auth-error-alert" type="error" role="alert"></s-alert>
+                                <div class="form-actions">
+                                    <s-button type="outlined" id="auth-retry">重试</s-button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="setup-done" hidden>
+                            <s-alert type="info">站点已完成初始化，可以直接登录</s-alert>
+                            <div class="form-actions">
+                                <s-button type="filled" id="setup-go-login">前往登录</s-button>
+                            </div>
+                        </div>
+
+                        <form id="setup-form" class="form-stack" novalidate hidden>
+                            <s-alert id="setup-alert" hidden></s-alert>
+
+                            <div id="settings-sections"></div>
+
+                            <s-divider class="section-divider"></s-divider>
+
+                            <section aria-labelledby="setup-admin-title">
+                                <h2 class="section-title" id="setup-admin-title">管理员账号</h2>
+                                <p class="section-desc">创建第一个管理员账号，用于登录站点和管理其他用户</p>
+
+                                <div class="form-stack">
+                                    <s-text-field id="setup-email" label="邮箱">
+                                        <div slot="text" id="setup-email-error" role="alert" hidden></div>
+                                    </s-text-field>
+
+                                    <s-text-field id="setup-password" label="密码" type="password">
+                                        <div slot="text" id="setup-password-error" role="alert" hidden></div>
+                                    </s-text-field>
+
+                                    <s-text-field id="setup-password-confirm" label="确认密码" type="password">
+                                        <div slot="text" id="setup-password-confirm-error" role="alert" hidden></div>
+                                    </s-text-field>
+                                </div>
+                            </section>
+
+                            <div class="form-actions form-actions--center">
+                                <s-button type="filled" id="setup-submit" class="full-width">完成初始化</s-button>
+                            </div>
+                        </form>
+            </main>
+        </div>
+    </s-page>
+</body>
+
+</html>

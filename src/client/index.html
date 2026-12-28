@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Snowmelt</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <script type="module" src="./ts/boot.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+        <div class="site-shell">
+            <header class="site-header">
+                <div class="site-header-inner">
+                    <a class="brand" href="/" data-site-name>Snowmelt</a>
+
+                    <div class="header-right">
+                        <nav id="site-nav" class="site-nav" aria-label="主导航"></nav>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main-content" class="page-main page-main--auth">
+                <h1 data-site-name>Snowmelt</h1>
+                <p class="page-lead">Minecraft 正版与 Yggdrasil 登录管理</p>
+
+                <div class="status-stack">
+                    <p id="boot-status" class="state-text" role="status">正在检查站点状态…</p>
+                    <div id="boot-error" hidden>
+                        <s-alert id="boot-error-alert" type="error" role="alert"></s-alert>
+                        <div class="form-actions">
+                            <s-button type="outlined" id="boot-retry">重试</s-button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </s-page>
+</body>
+
+</html>

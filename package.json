@@ -1,0 +1,21 @@
+{
+  "name": "snowmelt",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./src/*\" dev",
+    "dev:server": "pnpm --filter @snowmelt/server dev",
+    "dev:client": "pnpm --filter @snowmelt/client dev",
+    "build": "pnpm --filter @snowmelt/client build",
+    "start": "pnpm --filter @snowmelt/server start"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.29.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module"
+}

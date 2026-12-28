@@ -1,0 +1,7 @@
+packages:
+  - 'src/*'
+
+allowBuilds:
+  argon2: true
+patchedDependencies:
+  fastify: patches/fastify.patch

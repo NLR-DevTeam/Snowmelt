@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>登录 - Snowmelt</title>
+    <link rel="stylesheet" href="../css/index.css" />
+    <script type="module" src="../ts/pages/login.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+        <div class="site-shell">
+            <main id="main-content" class="page-main page-main--auth page-main--standalone">
+                <div class="panel auth-panel">
+                    <div class="panel-body">
+                        <h1 id="auth-title">登录 Snowmelt</h1>
+
+                        <div class="status-stack">
+                            <p id="auth-loading" class="state-text" role="status">正在准备登录页…</p>
+                            <div id="auth-error" hidden>
+                                <s-alert id="auth-error-alert" type="error" role="alert"></s-alert>
+                                <div class="form-actions">
+                                    <s-button type="outlined" id="auth-retry">重试</s-button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="auth-content" hidden>
+                            <form id="login-form" class="form-stack" novalidate hidden>
+                                <s-alert id="login-alert" hidden></s-alert>
+
+                                <s-text-field id="login-email" label="邮箱">
+                                    <div slot="text" id="login-email-error" role="alert" hidden></div>
+                                </s-text-field>
+
+                                <s-text-field id="login-password" label="密码" type="password">
+                                    <div slot="text" id="login-password-error" role="alert" hidden></div>
+                                </s-text-field>
+
+                                <div class="auth-forgot-row">
+                                    <a href="/forgot-password" class="auth-forgot-link" id="forgot-link">忘记密码？</a>
+                                </div>
+
+                                <div class="form-actions form-actions--center">
+                                    <s-button type="filled" id="login-submit" class="full-width">登录</s-button>
+                                </div>
+                            </form>
+
+                            <form id="register-form" class="form-stack" novalidate hidden>
+                                <s-alert id="register-alert" hidden></s-alert>
+
+                                <div class="auth-field-group">
+                                    <s-text-field id="register-email" label="邮箱">
+                                        <div slot="text" id="register-email-error" role="alert" hidden></div>
+                                    </s-text-field>
+                                    <p class="field-hint" id="register-email-hint" hidden></p>
+                                </div>
+
+                                <s-text-field id="register-password" label="密码" type="password">
+                                    <div slot="text" id="register-password-error" role="alert" hidden></div>
+                                </s-text-field>
+
+                                <s-text-field id="register-password-confirm" label="确认密码" type="password">
+                                    <div slot="text" id="register-password-confirm-error" role="alert" hidden></div>
+                                </s-text-field>
+
+                                <div class="form-actions form-actions--center">
+                                    <s-button type="filled" id="register-submit" class="full-width">注册并登录</s-button>
+                                </div>
+                            </form>
+
+                            <div class="form-links auth-links" id="auth-links" hidden>
+                                <span class="auth-switch" id="mode-switch-row" hidden>
+                                    <span id="mode-switch-text">还没有账号？</span>
+                                    <s-button type="text" id="mode-switch-button" class="auth-switch-button"><span id="mode-switch-button-label" class="auth-switch-button-label">注册</span></s-button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </s-page>
+</body>
+
+</html>

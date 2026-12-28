@@ -1,0 +1,11 @@
+{
+	"compilerOptions": {
+		"target": "esnext",
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"noImplicitAny": false,
+		"skipLibCheck": true,
+		"esModuleInterop": true
+	}
+}

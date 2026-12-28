@@ -1,0 +1,100 @@
+import parseFileSize from 'filesize-parser';
+import parseDuration from 'parse-duration';
+
+export function validateConfig(target: Record<string, string>): string[] {
+	return (
+		[
+			['HOST', isNotEmpty],
+			['PORT', isNumber],
+			['PG_HOST', isNotEmpty],
+			['PG_PORT', isNumber],
+			['PG_USERNAME', isNotEmpty],
+			['PG_PASSWORD', isNotEmpty],
+			['PG_DATABASE', isNotEmpty],
+			['SMTP_HOST', isNotEmpty],
+			['SMTP_PORT', isNumber],
+			['SMTP_TLS', isNotEmpty],
+			['SMTP_USERNAME', isNotEmpty],
+			['SMTP_PASSWORD', isNotEmpty],
+			['EMAIL_FROM_NAME', isNotEmpty],
+			['EMAIL_FROM_EMAIL', isNotEmpty],
+			['JWT_SECRET', v => [isNotEmpty(v)[0] && v.length >= 32, 'is empty or shorter than 32 characters']],
+			['TRUST_PROXY', anything],
+			['APP_NAME', isNotEmpty],
+			['APP_URL', isNotEmpty],
+			['DATA_DIR', isNotEmpty],
+			['MAX_BODY', isFileSize],
+			['MAX_FILE_SIZE', isFileSize],
+			['MEMORY_CACHE_MAX', isNumber],
+			['MOJANG_FALLBACK_ENABLED', anything],
+			['MOJANG_FALLBACK_COPY_UUID', anything],
+			['MOJANG_FALLBACK_REMEMBER_UUID', anything],
+			[
+				'MINESKIN_API_KEY',
+				v => [
+					isNotEmpty(v)[0] || !_isTrue(target['MOJANG_FALLBACK_ENABLED']),
+					'is not set when MOJANG_FALLBACK_ENABLED is true'
+				]
+			],
+			['SELF_REGISTRATION_ALLOWED', anything],
+			['SELF_REGISTRATION_EMAIL_SUFFIXES', isEmailSuffixList],
+			['SELF_SKIN_CHANGE_ALLOWED', anything],
+			['SELF_NAME_CHANGE_ALLOWED', anything],
+			['SELF_NAME_CHANGE_INTERVAL', isDuration],
+			['SELF_NAME_CHANGE_ALLOW_DUPLICATE', anything],
+			['SELF_DATA_DELETION_REQUEST_ALLOWED', anything]
+		] as [string, Validator][]
+	).reduce((acc, [key, validator]) => {
+		const [isValid, reason] = validator(target[key]);
+		if (!isValid) {
+			acc.push(`${key} ${reason}`);
+		}
+
+		return acc;
+	}, [] as string[]);
+}
+
+type Validator = (value: string) => ReasonComplex;
+type ReasonComplex = [boolean, string];
+
+function anything(): ReasonComplex {
+	return [true, 'is not anything, what the hell'];
+}
+
+function isNotEmpty(value: string): ReasonComplex {
+	return [value.trim() !== '', 'is empty'];
+}
+
+function isNumber(value: string): ReasonComplex {
+	return [!isNaN(Number(value)), 'is not a number'];
+}
+
+function isFileSize(value: string): ReasonComplex {
+	function tryParseFileSize(value: string) {
+		try {
+			parseFileSize(value);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	return [isNotEmpty(value)[0] && tryParseFileSize(value), 'is not a valid file size'];
+}
+
+function isDuration(value: string): ReasonComplex {
+	return [isNotEmpty(value)[0] && parseDuration(value) != null, 'is not a valid duration'];
+}
+
+function isEmailSuffixList(value: string): ReasonComplex {
+	const suffixes = value
+		.split(',')
+		.map(it => it.trim())
+		.filter(Boolean);
+	const isValid = suffixes.every(suffix => /^@?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/.test(suffix));
+	return [isValid, 'is not a valid comma-separated list of email suffixes'];
+}
+
+function _isTrue(value: string) {
+	return value && value !== '0' && value !== 'false';
+}

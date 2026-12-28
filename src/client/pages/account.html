@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>账号资料 - Snowmelt</title>
+    <link rel="stylesheet" href="../css/index.css" />
+    <script type="module" src="../ts/pages/account.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+        <div class="site-shell">
+            <header class="site-header">
+                <div class="site-header-inner">
+                    <a class="brand" href="/" data-site-name>Snowmelt</a>
+
+                    <div class="header-right">
+                        <nav id="site-nav" class="site-nav" aria-label="主导航"></nav>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main-content" class="page-main page-main--account">
+                <div class="status-stack">
+                    <div class="state-panel" id="account-loading">
+                        <p class="state-text" role="status">正在读取账号信息…</p>
+                    </div>
+
+                    <div class="state-panel" id="account-error" hidden>
+                        <s-alert id="account-error-alert" type="error" role="alert"></s-alert>
+                        <div class="form-actions">
+                            <s-button type="outlined" id="account-retry">重试</s-button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="account-content" hidden>
+                    <section id="force-password-panel" class="force-password-panel" aria-labelledby="force-password-title" hidden>
+                        <h2 class="section-title" id="force-password-title">首次登录需要修改密码</h2>
+                        <p class="section-desc">管理员为你创建的账号使用了自动生成的初始密码，请先设置一个新密码，完成后才能继续使用账号功能</p>
+
+                        <div class="status-stack">
+                            <s-alert id="force-password-alert" hidden></s-alert>
+                        </div>
+
+                        <form id="force-password-form" class="form-stack" novalidate>
+                            <s-text-field id="force-new-password" label="新密码" type="password">
+                                <div slot="text" id="force-new-password-error" role="alert" hidden></div>
+                            </s-text-field>
+
+                            <s-text-field id="force-confirm-password" label="确认新密码" type="password">
+                                <div slot="text" id="force-confirm-password-error" role="alert" hidden></div>
+                            </s-text-field>
+
+                            <div class="form-actions form-actions--center">
+                                <s-button type="filled" id="force-password-submit" class="full-width">修改密码并继续</s-button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <div class="account-panel" id="account-profile-view" hidden>
+                            <div class="account-layout">
+                                <section class="skin-stage" aria-label="Minecraft 皮肤预览">
+                                    <div class="skin-preview">
+                                        <div class="skin-canvas-wrap">
+                                            <canvas id="skin-canvas" class="skin-canvas" width="600" height="760" role="img"></canvas>
+                                            <s-tooltip align="top" class="skin-animation-tooltip">
+                                                <s-icon-button slot="trigger" id="skin-animation-toggle" class="skin-animation-toggle" aria-label="暂停动画">
+                                                    <svg data-phosphor="pause" class="icon-pause" width="18" height="18" aria-hidden="true"></svg>
+                                                    <svg data-phosphor="play" class="icon-play" width="18" height="18" aria-hidden="true"></svg>
+                                                </s-icon-button>
+                                                <span id="skin-animation-tooltip">暂停动画</span>
+                                            </s-tooltip>
+                                        </div>
+                                        <div class="skin-upload-action">
+                                            <s-tooltip align="top">
+                                                <s-button slot="trigger" type="outlined" id="action-skin" class="skin-upload-button" aria-label="上传皮肤">
+                                                    <svg data-phosphor="upload-simple" slot="start" width="16" height="16" aria-hidden="true"></svg>
+                                                    上传皮肤
+                                                </s-button>
+                                                <span>上传皮肤</span>
+                                            </s-tooltip>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <div class="account-side">
+                                    <section class="account-info" aria-labelledby="account-info-title">
+                                        <h2 class="section-title" id="account-info-title">账号信息</h2>
+                                        <dl class="info-list">
+                                            <div class="info-row">
+                                                <dt>邮箱</dt>
+                                                <dd id="account-email"></dd>
+                                            </div>
+                                            <div class="info-row">
+                                                <dt>玩家名</dt>
+                                                <dd class="profile-name-cell">
+                                                    <span id="account-profile-name"></span>
+                                                    <s-icon-button id="action-name" class="profile-name-edit" aria-label="更改玩家名">
+                                                        <svg data-phosphor="pencil-simple" width="18" height="18" aria-hidden="true"></svg>
+                                                    </s-icon-button>
+                                                </dd>
+                                            </div>
+                                            <div class="info-row">
+                                                <dt>玩家 UUID</dt>
+                                                <dd id="account-uuid" class="mono"></dd>
+                                            </div>
+                                            <div class="info-row">
+                                                <dt>身份</dt>
+                                                <dd id="account-role"></dd>
+                                            </div>
+                                            <div class="info-row">
+                                                <dt>注册时间</dt>
+                                                <dd id="account-created-at"></dd>
+                                            </div>
+                                            <div class="info-row" id="account-status-row" hidden>
+                                                <dt>状态</dt>
+                                                <dd id="account-status"></dd>
+                                            </div>
+                                        </dl>
+                                    </section>
+
+                                    <div class="account-manage-action">
+                                        <s-button type="outlined" id="action-manage">
+                                            <svg data-phosphor="gear-six" slot="start" width="16" height="16" aria-hidden="true"></svg>
+                                            账号管理
+                                        </s-button>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+
+                    <div class="wizard-panel" id="profile-wizard" hidden>
+                            <p class="wizard-eyebrow">完成设置</p>
+                            <div class="wizard-progress" aria-hidden="true">
+                                <span class="wizard-dot is-active" data-wizard-dot="1"></span>
+                                <span class="wizard-line"></span>
+                                <span class="wizard-dot" data-wizard-dot="2"></span>
+                            </div>
+                            <p class="wizard-kicker" id="wizard-kicker">第 1 步，共 2 步</p>
+                            <h2 class="section-title" id="wizard-title">创建游戏档案</h2>
+
+                            <s-alert id="wizard-alert" hidden></s-alert>
+
+                            <form id="wizard-name-form" class="form-stack" novalidate>
+                                <s-text-field id="wizard-name" label="玩家名">
+                                    <div slot="text" id="wizard-name-error" role="alert" hidden></div>
+                                </s-text-field>
+                                <div class="form-actions form-actions--center">
+                                    <s-button type="filled" id="wizard-next" class="full-width">下一步</s-button>
+                                </div>
+                            </form>
+
+                            <form id="wizard-skin-form" class="form-stack" hidden novalidate>
+                                <div class="field">
+                                    <span class="field-label">皮肤文件（可选）</span>
+                                    <input id="wizard-skin-file" class="visually-hidden" type="file" accept="image/png,.png" />
+                                    <div class="file-picker-row">
+                                        <s-button type="outlined" id="wizard-skin-pick">选择 PNG 文件</s-button>
+                                    <span class="field-hint" id="wizard-skin-filename">尚未选择文件</span>
+                                </div>
+                                <p class="field-error" id="wizard-skin-error" role="alert" hidden></p>
+                                </div>
+
+                                <div class="field">
+                                    <span class="field-label">皮肤模型</span>
+                                    <div class="choice-row">
+                                        <s-radio-button name="wizard-skin-model" value="classic" checked aria-label="经典模型"></s-radio-button>
+                                        <span>经典模型（classic）</span>
+                                    </div>
+                                    <div class="choice-row">
+                                        <s-radio-button name="wizard-skin-model" value="slim" aria-label="纤细模型"></s-radio-button>
+                                        <span>纤细模型（slim）</span>
+                                    </div>
+                                </div>
+
+                                <div class="dialog-actions">
+                                    <s-button type="text" id="wizard-skin-skip">稍后设置</s-button>
+                                    <s-button type="filled" id="wizard-skin-finish">完成创建</s-button>
+                                </div>
+                            </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <s-dialog id="skin-dialog">
+            <div slot="headline" class="dialog-headline">上传皮肤</div>
+            <div class="dialog-content">
+                <form id="skin-form" class="form-stack" novalidate>
+                    <s-alert id="skin-alert" hidden></s-alert>
+
+                    <div class="field">
+                        <span class="field-label">皮肤文件</span>
+                        <input id="skin-file" class="visually-hidden" type="file" accept="image/png,.png" />
+                        <div class="file-picker-row">
+                            <s-button type="outlined" id="skin-pick">选择 PNG 文件</s-button>
+                            <span class="field-hint" id="skin-filename">尚未选择文件</span>
+                        </div>
+                        <p class="field-error" id="skin-file-error" role="alert" hidden></p>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label">皮肤模型</span>
+                        <div class="choice-row">
+                            <s-radio-button name="skin-model" value="classic" aria-label="经典模型"></s-radio-button>
+                            <span>经典模型（classic）</span>
+                        </div>
+                        <div class="choice-row">
+                            <s-radio-button name="skin-model" value="slim" aria-label="纤细模型"></s-radio-button>
+                            <span>纤细模型（slim）</span>
+                        </div>
+                    </div>
+
+                    <div class="dialog-actions">
+                        <s-button type="text" id="skin-remove-button" class="danger-button" hidden>移除皮肤</s-button>
+                        <span class="dialog-actions-spacer"></span>
+                        <s-button type="text" id="skin-cancel">取消</s-button>
+                        <s-button type="filled" id="skin-upload-submit">上传</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="name-dialog">
+            <div slot="headline" class="dialog-headline">更改名字</div>
+            <div class="dialog-content">
+                <form id="name-form" class="form-stack" novalidate>
+                    <s-alert id="name-alert" hidden></s-alert>
+                    <p class="dialog-text" id="name-current"></p>
+
+                    <s-text-field id="name-input" label="新玩家名">
+                        <div slot="text" id="name-input-error" role="alert" hidden></div>
+                    </s-text-field>
+                    <p class="field-hint">3 到 16 位字母、数字或下划线，修改后按离线公式生成的玩家 UUID 也会同步更新</p>
+                    <p class="field-hint" id="name-cooldown-hint" hidden></p>
+                    <p class="field-hint" id="name-availability" hidden></p>
+
+                    <div class="dialog-actions">
+                        <s-button type="text" id="name-cancel">取消</s-button>
+                        <s-button type="filled" id="name-submit">保存新玩家名</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="manage-dialog">
+            <div slot="headline" class="dialog-headline dialog-headline--closeable">
+                <span>账号管理</span>
+                <s-icon-button id="manage-close" class="dialog-close-button" aria-label="关闭账号管理">
+                    <svg data-phosphor="x" aria-hidden="true"></svg>
+                </s-icon-button>
+            </div>
+            <div class="dialog-content">
+                <div class="dialog-sections">
+                    <section aria-labelledby="password-section-title">
+                        <h3 class="dialog-section-title" id="password-section-title">修改密码</h3>
+                        <p class="dialog-text">修改后，已经签发给 Minecraft 启动器的登录凭证会全部失效，需要重新登录游戏</p>
+
+                        <s-alert id="password-alert" hidden></s-alert>
+
+                        <form id="password-form" class="form-stack" novalidate>
+                            <s-text-field id="current-password" label="当前密码" type="password">
+                                <div slot="text" id="current-password-error" role="alert" hidden></div>
+                            </s-text-field>
+                            <s-text-field id="new-password" label="新密码" type="password">
+                                <div slot="text" id="new-password-error" role="alert" hidden></div>
+                            </s-text-field>
+                            <s-text-field id="confirm-password" label="确认新密码" type="password">
+                                <div slot="text" id="confirm-password-error" role="alert" hidden></div>
+                            </s-text-field>
+                            <div class="dialog-actions">
+                                <s-button type="filled" id="password-submit">修改密码</s-button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <s-divider class="section-divider"></s-divider>
+
+                    <section aria-labelledby="deletion-section-title">
+                        <h3 class="dialog-section-title" id="deletion-section-title">删除账号</h3>
+                        <p class="dialog-text">提交删除请求后，管理员会在后台看到并处理，处理前可以随时撤销</p>
+
+                        <div class="status-stack">
+                            <s-alert id="deletion-status" type="warning" hidden></s-alert>
+                            <s-alert id="deletion-alert" hidden></s-alert>
+                        </div>
+
+                        <p class="field-hint" id="deletion-note" hidden></p>
+                        <div class="form-actions deletion-actions">
+                            <s-button type="outlined" id="deletion-request-button" class="danger-button" hidden>申请删除账号</s-button>
+                            <s-button type="outlined" id="deletion-cancel-button" hidden>撤销删除请求</s-button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="deletion-confirm-dialog">
+            <div slot="headline" class="dialog-headline">申请删除账号</div>
+            <div class="dialog-content">
+                <form id="deletion-confirm-form" class="form-stack" novalidate>
+                    <p class="dialog-text">提交后管理员会在后台看到删除请求，在管理员处理前可以撤销，请输入当前密码确认操作</p>
+                    <s-alert id="deletion-confirm-alert" hidden></s-alert>
+                    <s-text-field id="deletion-password" label="当前密码" type="password">
+                        <div slot="text" id="deletion-password-error" role="alert" hidden></div>
+                    </s-text-field>
+                    <div class="dialog-actions">
+                        <s-button type="text" id="deletion-confirm-cancel">取消</s-button>
+                        <s-button type="text" id="deletion-confirm-submit" class="danger-button">提交请求</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+    </s-page>
+</body>
+
+</html>

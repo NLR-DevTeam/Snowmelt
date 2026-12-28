@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>用户管理 - Snowmelt</title>
+    <link rel="stylesheet" href="../css/index.css" />
+    <script type="module" src="../ts/pages/admin.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+        <div class="site-shell">
+            <header class="site-header">
+                <div class="site-header-inner">
+                    <a class="brand" href="/" data-site-name>Snowmelt</a>
+
+                    <div class="header-right">
+                        <nav id="site-nav" class="site-nav" aria-label="主导航"></nav>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main-content" class="page-main page-main--admin">
+                <div class="page-heading">
+                    <h1>用户管理</h1>
+                </div>
+
+                <div class="status-stack">
+                    <div class="state-panel" id="admin-loading">
+                        <p class="state-text" role="status">正在加载管理后台…</p>
+                    </div>
+
+                    <div class="state-panel" id="admin-error" hidden>
+                        <s-alert id="admin-error-alert" type="error" role="alert"></s-alert>
+                        <div class="form-actions">
+                            <s-button type="outlined" id="admin-retry">重试</s-button>
+                        </div>
+                    </div>
+
+                    <div class="state-panel" id="admin-forbidden" hidden>
+                        <s-alert type="error" role="alert">需要管理员权限才能访问此页面</s-alert>
+                        <div class="form-actions">
+                            <s-button type="filled" id="admin-back-account">返回账号资料</s-button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-content" hidden>
+                    <div class="status-stack">
+                        <s-alert id="admin-alert" hidden></s-alert>
+                    </div>
+
+                    <s-tab id="admin-tabs" class="admin-tabs" aria-label="管理后台分区">
+                        <s-tab-item id="admin-tab-users" value="users" selected="true"><span slot="text">用户列表</span></s-tab-item>
+                        <s-tab-item id="admin-tab-access" value="access"><span slot="text">黑白名单</span></s-tab-item>
+                        <s-tab-item id="admin-tab-settings" value="settings"><span slot="text">设置</span></s-tab-item>
+                    </s-tab>
+
+                    <section id="admin-panel-users" class="admin-panel" aria-label="用户列表">
+                        <div class="admin-toolbar">
+                                    <s-text-field id="admin-search" class="admin-search" label="搜索账号">
+                                        <svg data-phosphor="magnifying-glass" slot="start" class="admin-search-icon" width="24" height="24" aria-hidden="true"></svg>
+                                        <div slot="text" id="admin-search-error" role="alert" hidden></div>
+                                    </s-text-field>
+
+                                    <div class="admin-filter">
+                                        <s-popup-menu id="admin-filter-menu">
+                                            <s-icon-button slot="trigger" type="outlined" id="admin-filter-trigger" aria-label="筛选账号" aria-haspopup="menu">
+                                                <svg data-phosphor="funnel-simple" width="24" height="24" aria-hidden="true"></svg>
+                                            </s-icon-button>
+                                            <s-popup-menu-item value="all" role="menuitem">全部账号</s-popup-menu-item>
+                                            <s-popup-menu-item value="normal" role="menuitem">普通账号</s-popup-menu-item>
+                                            <s-popup-menu-item value="deletion" role="menuitem">待处理删除请求</s-popup-menu-item>
+                                            <s-popup-menu-item value="admin" role="menuitem">管理员</s-popup-menu-item>
+                                            <s-popup-menu-item value="suspended" role="menuitem">已封禁</s-popup-menu-item>
+                                        </s-popup-menu>
+                                        <s-icon-button type="outlined" id="admin-refresh" class="admin-refresh" aria-label="刷新列表">
+                                            <svg data-phosphor="arrow-clockwise" width="24" height="24" aria-hidden="true"></svg>
+                                        </s-icon-button>
+                                    </div>
+
+                                    <div class="admin-actions">
+                                        <s-button type="filled" id="admin-create-user">创建账号</s-button>
+                                    </div>
+                                </div>
+
+                                <div class="admin-list-meta">
+                                    <p id="admin-count" class="admin-count" role="status"></p>
+                                </div>
+
+                                <div id="admin-empty" class="empty-state" hidden>
+                                    <p id="admin-empty-text">没有符合条件的账号</p>
+                                    <s-button type="outlined" id="admin-clear-filters">清除筛选</s-button>
+                                </div>
+
+                                <div id="admin-table-wrap" class="admin-table-wrap">
+                                    <s-table id="admin-user-table" class="admin-table">
+                                        <s-thead>
+                                            <s-tr>
+                                                <s-th class="cell-uid" aria-sort="descending">
+                                                    <button type="button" class="table-sort" data-sort="uid" aria-label="按 UID 排序">
+                                                        #<svg data-phosphor="caret-up" class="sort-icon" aria-hidden="true"></svg>
+                                                    </button>
+                                                </s-th>
+                                                <s-th>
+                                                    <button type="button" class="table-sort" data-sort="player" aria-label="按账号排序">
+                                                        账号<svg data-phosphor="caret-up" class="sort-icon" aria-hidden="true"></svg>
+                                                    </button>
+                                                </s-th>
+                                                <s-th>
+                                                    <button type="button" class="table-sort" data-sort="uuid" aria-label="按档案 UUID 排序">
+                                                        档案 UUID<svg data-phosphor="caret-up" class="sort-icon" aria-hidden="true"></svg>
+                                                    </button>
+                                                </s-th>
+                                                <s-th>
+                                                    <button type="button" class="table-sort" data-sort="status" aria-label="按身份排序">
+                                                        身份<svg data-phosphor="caret-up" class="sort-icon" aria-hidden="true"></svg>
+                                                    </button>
+                                                </s-th>
+                                                <s-th>
+                                                    <button type="button" class="table-sort" data-sort="created" aria-label="按注册时间排序">
+                                                        注册时间<svg data-phosphor="caret-up" class="sort-icon" aria-hidden="true"></svg>
+                                                    </button>
+                                                </s-th>
+                                                <s-th class="cell-actions">操作</s-th>
+                                            </s-tr>
+                                        </s-thead>
+                                        <s-tbody id="admin-user-rows"></s-tbody>
+                                    </s-table>
+                                </div>
+                                <div id="admin-pagination" class="admin-pagination" hidden>
+                                    <s-button type="text" id="admin-page-prev" aria-label="上一页">上一页</s-button>
+                                    <span id="admin-page-info" class="admin-page-info" role="status"></span>
+                                    <s-button type="text" id="admin-page-next" aria-label="下一页">下一页</s-button>
+                                </div>
+                    </section>
+
+                    <section id="admin-panel-access" class="admin-panel" aria-label="黑白名单" hidden>
+                        <div class="status-stack">
+                            <s-alert id="access-alert" hidden></s-alert>
+                        </div>
+
+                        <div class="access-grid">
+                                <section class="access-section" data-access-list="blacklist" aria-labelledby="blacklist-title">
+                                    <div class="access-header">
+                                        <div class="access-header-top">
+                                            <h2 class="section-title" id="blacklist-title">黑名单</h2>
+                                            <div class="switch-row switch-row--compact">
+                                                <div class="switch-copy"><span>启用黑名单</span></div>
+                                                <s-switch id="blacklist-enabled" aria-label="启用黑名单"></s-switch>
+                                            </div>
+                                        </div>
+                                        <p class="section-desc">启用后，名单中的正版账号和 Snowmelt 用户会被拒绝登录</p>
+                                    </div>
+
+                                    <div class="access-toolbar" id="access-toolbar-blacklist" data-access-toolbar="blacklist">
+                                        <span class="access-count" id="blacklist-count">共 0 人</span>
+                                        <div class="access-controls">
+                                            <s-icon-button id="blacklist-filter-toggle" class="access-filter-toggle" aria-label="过滤黑名单">
+                                                <svg data-phosphor="funnel-simple" width="24" height="24" aria-hidden="true"></svg>
+                                            </s-icon-button>
+                                            <div class="access-filter-field" id="blacklist-filter-field" inert>
+                                                <s-text-field id="blacklist-filter" class="access-filter-input" placeholder="过滤" aria-label="过滤黑名单"></s-text-field>
+                                            </div>
+                                            <s-icon-button id="blacklist-add" class="access-add-button" aria-label="添加黑名单">
+                                                <svg data-phosphor="plus" width="24" height="24" aria-hidden="true"></svg>
+                                            </s-icon-button>
+                                        </div>
+                                    </div>
+
+                                    <ul id="blacklist-entries" class="access-entry-list"></ul>
+                                </section>
+
+                                <section class="access-section" data-access-list="whitelist" aria-labelledby="whitelist-title">
+                                    <div class="access-header">
+                                        <div class="access-header-top">
+                                            <h2 class="section-title" id="whitelist-title">白名单</h2>
+                                            <div class="switch-row switch-row--compact">
+                                                <div class="switch-copy"><span>启用白名单</span></div>
+                                                <s-switch id="whitelist-enabled" aria-label="启用白名单"></s-switch>
+                                            </div>
+                                        </div>
+                                        <p class="section-desc">启用后，只有名单中的玩家可以登录</p>
+                                    </div>
+
+                                    <div class="access-toolbar" id="access-toolbar-whitelist" data-access-toolbar="whitelist">
+                                        <span class="access-count" id="whitelist-count">共 0 人</span>
+                                        <div class="access-controls">
+                                            <s-icon-button id="whitelist-filter-toggle" class="access-filter-toggle" aria-label="过滤白名单">
+                                                <svg data-phosphor="funnel-simple" width="24" height="24" aria-hidden="true"></svg>
+                                            </s-icon-button>
+                                            <div class="access-filter-field" id="whitelist-filter-field" inert>
+                                                <s-text-field id="whitelist-filter" class="access-filter-input" placeholder="过滤" aria-label="过滤白名单"></s-text-field>
+                                            </div>
+                                            <s-icon-button id="whitelist-add" class="access-add-button" aria-label="添加白名单">
+                                                <svg data-phosphor="plus" width="24" height="24" aria-hidden="true"></svg>
+                                            </s-icon-button>
+                                        </div>
+                                    </div>
+
+                                    <ul id="whitelist-entries" class="access-entry-list"></ul>
+                                </section>
+                        </div>
+                    </section>
+
+                    <section id="admin-panel-settings" class="admin-panel" aria-label="站点设置" hidden>
+                                <form id="admin-settings-form" class="form-stack" novalidate>
+                                    <s-alert id="admin-settings-alert" hidden></s-alert>
+                                    <div class="form-actions form-actions--end">
+                                        <s-button type="outlined" id="admin-settings-reload">从 .env 重载</s-button>
+                                        <s-button type="filled" id="admin-settings-submit">保存设置</s-button>
+                                    </div>
+                                    <div id="admin-settings-sections"></div>
+                                </form>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <s-dialog id="access-add-dialog">
+            <div slot="headline" class="dialog-headline" id="access-add-title">添加名单玩家</div>
+            <div class="dialog-content">
+                <form id="access-add-form" class="form-stack" novalidate>
+                    <s-alert id="access-add-alert" hidden></s-alert>
+
+                    <div class="choice-row">
+                        <s-radio-button name="access-add-player-type" value="mojang" checked aria-label="正版账号"></s-radio-button>
+                        <span>正版账号</span>
+                    </div>
+                    <div class="choice-row">
+                        <s-radio-button name="access-add-player-type" value="snowmelt" aria-label="Snowmelt 用户"></s-radio-button>
+                        <span>Snowmelt 用户</span>
+                    </div>
+
+                    <s-text-field id="access-add-input" label="正版账号 UUID 或玩家名">
+                        <div slot="text" id="access-add-error" role="alert" hidden></div>
+                    </s-text-field>
+
+                    <div class="dialog-actions">
+                        <s-button type="text" id="access-add-cancel">取消</s-button>
+                        <s-button type="filled" id="access-add-submit">添加</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="create-user-dialog">
+            <div slot="headline" class="dialog-headline">创建账号</div>
+            <div class="dialog-content">
+                <form id="create-user-form" class="form-stack" novalidate>
+                    <s-alert id="create-user-alert" hidden></s-alert>
+
+                    <s-text-field id="create-user-email" label="邮箱">
+                        <div slot="text" id="create-user-email-error" role="alert" hidden></div>
+                    </s-text-field>
+
+                    <div class="auth-field-group">
+                        <s-text-field id="create-user-profile-name" label="玩家名（可选）">
+                            <div slot="text" id="create-user-profile-name-error" role="alert" hidden></div>
+                        </s-text-field>
+                        <p class="field-hint">3 到 16 位字母、数字或下划线；留空则用户首次登录后自行创建 Profile</p>
+                    </div>
+
+                    <p class="field-hint">初始密码会由系统自动生成，玩家首次登录后需要修改密码</p>
+
+                    <div class="dialog-actions">
+                        <s-button type="text" id="create-user-cancel">取消</s-button>
+                        <s-button type="filled" id="create-user-submit">创建账号</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="create-user-result-dialog">
+            <div slot="headline" class="dialog-headline">账号已创建</div>
+            <div class="dialog-content">
+                <div class="form-stack">
+                    <p class="dialog-text">账号 <strong id="create-user-result-email"></strong> 已创建，请将下面的初始密码发给玩家</p>
+                    <div class="generated-password-row">
+                        <code id="create-user-result-password" class="generated-password"></code>
+                        <s-button type="text" id="create-user-result-copy">复制</s-button>
+                    </div>
+                    <s-alert id="create-user-result-alert" hidden></s-alert>
+                    <p class="field-hint">玩家首次登录后必须先修改密码</p>
+                    <div class="dialog-actions">
+                        <s-button type="filled" id="create-user-result-close">完成</s-button>
+                    </div>
+                </div>
+            </div>
+        </s-dialog>
+
+        <s-dialog id="edit-user-dialog">
+            <div slot="headline" class="dialog-headline">管理账号</div>
+            <div class="dialog-content">
+                <form id="edit-user-form" class="form-stack" novalidate>
+                    <s-alert id="edit-user-alert" hidden></s-alert>
+                    <p class="dialog-text" id="edit-user-email"></p>
+
+                    <s-text-field id="edit-profile-name" label="玩家名">
+                        <div slot="text" id="edit-profile-name-error" role="alert" hidden></div>
+                    </s-text-field>
+                    <p class="field-hint" id="edit-profile-name-hint">3 到 16 位字母、数字或下划线</p>
+
+                    <s-text-field id="edit-password" label="重置密码（留空则不修改）" type="password">
+                        <div slot="text" id="edit-password-error" role="alert" hidden></div>
+                    </s-text-field>
+                    <p class="field-hint">重置后，该用户的 Minecraft 登录凭证会失效</p>
+
+                    <div class="choice-row">
+                        <s-checkbox id="edit-is-admin" aria-label="管理员权限"></s-checkbox>
+                        <span>管理员权限</span>
+                    </div>
+                    <div class="choice-row">
+                        <s-checkbox id="edit-suspended" aria-label="封禁"></s-checkbox>
+                        <span>封禁</span>
+                    </div>
+                    <p class="field-hint" id="edit-self-hint" hidden>不能修改当前登录账号的管理员权限或封禁状态</p>
+
+                    <div id="edit-deletion-block" class="status-stack" hidden>
+                        <s-alert id="edit-deletion-status" type="warning" role="status"></s-alert>
+                        <div class="choice-row">
+                            <s-checkbox id="edit-dismiss-deletion" aria-label="清除删除请求"></s-checkbox>
+                            <span>清除删除请求</span>
+                        </div>
+                    </div>
+
+                    <div class="dialog-actions">
+                        <s-button type="text" id="edit-user-cancel">取消</s-button>
+                        <s-button type="filled" id="edit-user-submit">保存修改</s-button>
+                    </div>
+                </form>
+            </div>
+        </s-dialog>
+    </s-page>
+</body>
+
+</html>
