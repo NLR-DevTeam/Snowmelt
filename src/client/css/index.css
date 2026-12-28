@@ -302,7 +302,7 @@ input:disabled {
 	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	gap: 8px 16px;
+	gap: 8px 36px;
 	min-height: 64px;
 }
 
@@ -1727,7 +1727,7 @@ input[type='file'].text-control::file-selector-button:active {
 	.site-header-inner {
 		align-items: center;
 		flex-wrap: nowrap;
-		gap: 8px;
+		gap: 8px 36px;
 	}
 
 	.header-right {
@@ -1747,7 +1747,7 @@ input[type='file'].text-control::file-selector-button:active {
 		flex: 1 1 auto;
 		flex-wrap: nowrap;
 		justify-content: flex-end;
-		gap: 2px;
+		gap: 4px;
 		min-width: 0;
 	}
 
@@ -1858,6 +1858,7 @@ s-button.table-action.danger-button:not([disabled='true']):hover {
 s-icon-button.nav-logout {
 	width: 40px;
 	height: 40px;
+	flex: 0 0 auto;
 	color: var(--md-sys-color-on-surface);
 }
 
@@ -1949,6 +1950,63 @@ s-dialog > [slot='headline'].dialog-headline--closeable,
 	max-width: 100%;
 	margin: 0;
 	padding: 16px 24px 24px;
+}
+
+#skin-dialog::part(container) {
+	max-width: min(92vw, 560px);
+}
+
+#skin-dialog:has(.skin-dialog-preview:not([hidden]))::part(container) {
+	max-width: min(94vw, 720px);
+}
+
+.dialog-content.skin-dialog-content {
+	width: min(92vw, 520px);
+}
+
+#skin-dialog:has(.skin-dialog-preview:not([hidden])) .dialog-content {
+	width: min(92vw, 660px);
+}
+
+.skin-dialog-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+	align-items: center;
+}
+
+.skin-form.has-preview .skin-dialog-layout {
+	grid-template-columns: minmax(0, 1fr) 176px;
+}
+
+.skin-dialog-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.skin-dialog-preview {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 8px;
+	border-radius: var(--md-sys-shape-corner-medium);
+	background: var(--md-sys-color-surface-container);
+}
+
+.skin-dialog-preview[hidden] {
+	display: none;
+}
+
+.skin-dialog-canvas-wrap {
+	width: 100%;
+	max-width: 160px;
+}
+
+.skin-dialog-canvas {
+	max-width: 160px;
 }
 
 .dialog-text {
@@ -2998,6 +3056,12 @@ s-popup-menu-item:focus-visible {
 	padding: 0 8px;
 }
 
+@media (min-width: 720px) {
+	.page-main--account {
+		margin-top: clamp(24px, 4vh, 40px);
+	}
+}
+
 @media (max-width: 719px) {
 	.page-main--account {
 		padding-left: 8vw;
@@ -3062,9 +3126,30 @@ s-popup-menu-item:focus-visible {
 		gap: 24px;
 	}
 
+	.site-nav:has(.nav-link + .nav-link) .nav-link {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
 	.nav-link {
 		padding: 0 8px;
-		font-size: 13px;
+		font-size: 14px;
+	}
+
+	.skin-form.has-preview .skin-dialog-layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.skin-dialog-preview {
+		order: -1;
+		justify-self: stretch;
+		width: 100%;
+	}
+
+	.skin-dialog-canvas-wrap,
+	.skin-dialog-canvas {
+		max-width: 128px;
 	}
 }
 

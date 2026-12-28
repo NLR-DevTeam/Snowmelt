@@ -3,7 +3,7 @@ import defaultSkinUrl from '../assets/steve.png';
 
 interface ViewerState {
 	viewer: SkinViewer;
-	animation: WalkingAnimation;
+	animation: WalkingAnimation | null;
 	paused: boolean;
 	token: number;
 	loadQueue: Promise<void>;
@@ -15,7 +15,7 @@ function prefersReducedMotion() {
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function createViewerState(canvas: HTMLCanvasElement): ViewerState {
+function createViewerState(canvas: HTMLCanvasElement, animate: boolean): ViewerState {
 	const viewer = new SkinViewer({
 		canvas,
 		width: 600,
@@ -30,10 +30,12 @@ function createViewerState(canvas: HTMLCanvasElement): ViewerState {
 	viewer.background = null;
 	viewer.autoRotate = false;
 
-	const animation = new WalkingAnimation();
-	const paused = prefersReducedMotion();
-	animation.paused = paused;
-	viewer.animation = animation;
+	const animation = animate ? new WalkingAnimation() : null;
+	const paused = prefersReducedMotion() || !animate;
+	if (animation) {
+		animation.paused = paused;
+		viewer.animation = animation;
+	}
 
 	canvas.style.removeProperty('width');
 	canvas.style.removeProperty('height');
@@ -56,11 +58,16 @@ async function loadViewerSkin(viewer: SkinViewer, source: string | null, slim: b
 	}
 }
 
-export async function renderSkinCanvas(canvas: HTMLCanvasElement, source: string | null, slim: boolean) {
+export async function renderSkinCanvas(
+	canvas: HTMLCanvasElement,
+	source: string | null,
+	slim: boolean,
+	options: { animate?: boolean } = {}
+) {
 	let state = viewerStates.get(canvas);
 	if (!state) {
 		try {
-			state = createViewerState(canvas);
+			state = createViewerState(canvas, options.animate !== false);
 			viewerStates.set(canvas, state);
 		} catch (error) {
 			console.error('Failed to create skin viewer', error);
@@ -92,7 +99,9 @@ export function setSkinAnimationPaused(canvas: HTMLCanvasElement, paused: boolea
 	}
 
 	state.paused = paused;
-	state.animation.paused = paused;
+	if (state.animation) {
+		state.animation.paused = paused;
+	}
 }
 
 export function updateSkinCanvasAccessibility(canvas: HTMLCanvasElement, playerName: string | null, hasSkin: boolean) {

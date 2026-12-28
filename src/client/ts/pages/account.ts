@@ -82,6 +82,11 @@ const skinModelRadios = [...document.querySelectorAll<SoberToggle & { value: str
 const skinRemoveButton = byId<BusyButton>('skin-remove-button');
 const skinCancelButton = byId('skin-cancel');
 const skinUploadButton = byId<BusyButton>('skin-upload-submit');
+const skinDialogPreview = byId('skin-dialog-preview');
+const skinDialogCanvas = byId<HTMLCanvasElement>('skin-dialog-canvas');
+
+let skinDialogPreviewUrl: string | null = null;
+let skinDialogPreviewToken = 0;
 
 const nameDialog = byId<SoberDialogElement>('name-dialog');
 const nameForm = byId<HTMLFormElement>('name-form');
@@ -479,6 +484,57 @@ function syncSkinDialog() {
 	}
 }
 
+function clearSkinDialogPreview() {
+	skinDialogPreviewToken += 1;
+	if (skinDialogPreviewUrl) {
+		URL.revokeObjectURL(skinDialogPreviewUrl);
+		skinDialogPreviewUrl = null;
+	}
+	skinDialogPreview.hidden = true;
+	skinForm.classList.remove('has-preview');
+}
+
+async function updateSkinDialogPreview() {
+	const token = ++skinDialogPreviewToken;
+	const file = skinFileInput.files?.[0];
+	if (!file) {
+		if (skinDialogPreviewUrl) {
+			URL.revokeObjectURL(skinDialogPreviewUrl);
+			skinDialogPreviewUrl = null;
+		}
+		skinDialogPreview.hidden = true;
+		skinForm.classList.remove('has-preview');
+		return;
+	}
+
+	const objectUrl = URL.createObjectURL(file);
+	const previousUrl = skinDialogPreviewUrl;
+	skinDialogPreviewUrl = objectUrl;
+	skinDialogPreview.hidden = false;
+	skinForm.classList.add('has-preview');
+	const rendered = await renderSkinCanvas(
+		skinDialogCanvas,
+		objectUrl,
+		selectedRadio('skin-model') === 'slim',
+		{ animate: false }
+	);
+	if (token !== skinDialogPreviewToken) {
+		if (skinDialogPreviewUrl !== objectUrl) {
+			URL.revokeObjectURL(objectUrl);
+		}
+		return;
+	}
+
+	if (previousUrl && previousUrl !== objectUrl) {
+		URL.revokeObjectURL(previousUrl);
+	}
+
+	skinDialogCanvas.setAttribute(
+		'aria-label',
+		rendered ? '待上传皮肤预览' : '当前浏览器无法显示 3D 皮肤预览'
+	);
+}
+
 function openSkinDialog() {
 	clearAlert(skinAlert);
 	skinFileError.hidden = true;
@@ -486,6 +542,7 @@ function openSkinDialog() {
 	skinFileInput.value = '';
 	skinFilename.textContent = '尚未选择文件';
 	setSkinModel('skin-model', currentUser.skinSlim);
+	clearSkinDialogPreview();
 	syncSkinDialog();
 	skinDialog.showed = true;
 }
@@ -534,6 +591,7 @@ async function handleSkinUpload() {
 	try {
 		currentUser = await apiForm<User>('PUT', '/api/user/skin', formData);
 		setButtonBusy(skinUploadButton, false);
+		clearSkinDialogPreview();
 		skinDialog.showed = false;
 		renderProfileView();
 		showSnackbar('皮肤上传成功', 'success');
@@ -564,6 +622,7 @@ async function handleSkinRemove() {
 	try {
 		currentUser = await apiRequest<User>('/api/user/skin', { method: 'DELETE' });
 		setButtonBusy(skinRemoveButton, false);
+		clearSkinDialogPreview();
 		skinDialog.showed = false;
 		renderProfileView();
 		showSnackbar('皮肤已移除', 'success');
@@ -883,16 +942,31 @@ skinFileInput.addEventListener('change', () => {
 	skinFileInput.removeAttribute('aria-invalid');
 	const file = skinFileInput.files?.[0];
 	skinFilename.textContent = file?.name ?? '尚未选择文件';
-	if (file) {
-		void autoSelectSkinModel(skinFileInput, file, 'skin-model');
-	}
 	syncSkinDialog();
+	void updateSkinDialogPreview();
+	if (file) {
+		void autoSelectSkinModel(skinFileInput, file, 'skin-model').then(() => {
+			if (skinFileInput.files?.[0] === file) {
+				void updateSkinDialogPreview();
+			}
+		});
+	}
 });
+
+for (const radio of skinModelRadios) {
+	radio.addEventListener('change', () => {
+		if (skinFileInput.files?.length) {
+			void updateSkinDialogPreview();
+		}
+	});
+}
 skinUploadButton.addEventListener('click', () => void handleSkinUpload());
 skinRemoveButton.addEventListener('click', () => void handleSkinRemove());
 skinCancelButton.addEventListener('click', () => {
+	clearSkinDialogPreview();
 	skinDialog.showed = false;
 });
+skinDialog.addEventListener('closed', clearSkinDialogPreview);
 skinForm.addEventListener('submit', event => {
 	event.preventDefault();
 	void handleSkinUpload();

@@ -191,29 +191,39 @@
 
         <s-dialog id="skin-dialog">
             <div slot="headline" class="dialog-headline">上传皮肤</div>
-            <div class="dialog-content">
-                <form id="skin-form" class="form-stack" novalidate>
+            <div class="dialog-content skin-dialog-content">
+                <form id="skin-form" class="form-stack skin-form" novalidate>
                     <s-alert id="skin-alert" hidden></s-alert>
 
-                    <div class="field">
-                        <span class="field-label">皮肤文件</span>
-                        <input id="skin-file" class="visually-hidden" type="file" accept="image/png,.png" />
-                        <div class="file-picker-row">
-                            <s-button type="outlined" id="skin-pick">选择 PNG 文件</s-button>
-                            <span class="field-hint" id="skin-filename">尚未选择文件</span>
-                        </div>
-                        <p class="field-error" id="skin-file-error" role="alert" hidden></p>
-                    </div>
+                    <div class="skin-dialog-layout">
+                        <div class="skin-dialog-fields">
+                            <div class="field">
+                                <span class="field-label">皮肤文件</span>
+                                <input id="skin-file" class="visually-hidden" type="file" accept="image/png,.png" />
+                                <div class="file-picker-row">
+                                    <s-button type="outlined" id="skin-pick">选择 PNG 文件</s-button>
+                                    <span class="field-hint" id="skin-filename">尚未选择文件</span>
+                                </div>
+                                <p class="field-error" id="skin-file-error" role="alert" hidden></p>
+                            </div>
 
-                    <div class="field">
-                        <span class="field-label">皮肤模型</span>
-                        <div class="choice-row">
-                            <s-radio-button name="skin-model" value="classic" aria-label="经典模型"></s-radio-button>
-                            <span>经典模型（classic）</span>
+                            <div class="field">
+                                <span class="field-label">皮肤模型</span>
+                                <div class="choice-row">
+                                    <s-radio-button name="skin-model" value="classic" aria-label="经典模型"></s-radio-button>
+                                    <span>经典模型（classic）</span>
+                                </div>
+                                <div class="choice-row">
+                                    <s-radio-button name="skin-model" value="slim" aria-label="纤细模型"></s-radio-button>
+                                    <span>纤细模型（slim）</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="choice-row">
-                            <s-radio-button name="skin-model" value="slim" aria-label="纤细模型"></s-radio-button>
-                            <span>纤细模型（slim）</span>
+
+                        <div class="skin-dialog-preview" id="skin-dialog-preview" hidden>
+                            <div class="skin-dialog-canvas-wrap">
+                                <canvas id="skin-dialog-canvas" class="skin-canvas skin-dialog-canvas" width="600" height="760" role="img" aria-label="待上传皮肤预览"></canvas>
+                            </div>
                         </div>
                     </div>
 
