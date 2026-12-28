@@ -1,6 +1,7 @@
 export interface SiteConfig {
 	name: string;
 	url: string;
+	faviconUrl: string;
 	hasAdmin: boolean;
 	selfRegistrationAllowed: boolean;
 	selfRegistrationEmailSuffixes: string[];
@@ -101,6 +102,7 @@ export function apiForm<T>(method: string, path: string, formData: FormData) {
 export interface SetupDefaults {
 	appName: string;
 	appUrl: string;
+	faviconUrl: string;
 	selfRegistrationAllowed: boolean;
 	selfRegistrationEmailSuffixes: string;
 	smtpHost: string;
@@ -130,6 +132,8 @@ export interface SetupDefaults {
 export interface SiteSettingsPayload {
 	appName: string;
 	appUrl: string;
+	faviconDataUrl?: string;
+	removeFavicon?: boolean;
 	selfRegistrationAllowed: boolean;
 	selfRegistrationEmailSuffixes: string;
 	smtpHost: string;

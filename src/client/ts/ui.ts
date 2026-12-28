@@ -171,6 +171,26 @@ export function setSiteName(name: string) {
 	});
 }
 
+const SITE_FAVICON_ID = 'site-favicon';
+
+export function applySiteFavicon(url: string | null | undefined) {
+	const existing = document.getElementById(SITE_FAVICON_ID) as HTMLLinkElement | null;
+	const value = (url ?? '').trim();
+	const valid = value !== '' && (/^\/(?!\/)/.test(value) || /^https?:\/\//i.test(value));
+	if (!valid) {
+		existing?.remove();
+		return;
+	}
+
+	const link = existing ?? document.createElement('link');
+	link.id = SITE_FAVICON_ID;
+	link.rel = 'icon';
+	link.setAttribute('href', value);
+	if (!existing) {
+		document.head.appendChild(link);
+	}
+}
+
 export function setupNavigation(current: PageKey, user: User | null) {
 	const nav = document.getElementById('site-nav');
 	if (!nav) {
@@ -243,6 +263,7 @@ export function initShell(current: PageKey, user: User | null, config: SiteConfi
 
 export async function loadSiteState() {
 	const config = await getSiteConfig();
+	applySiteFavicon(config.faviconUrl);
 	const user = config.hasAdmin ? await getCurrentUser() : null;
 	return { config, user };
 }

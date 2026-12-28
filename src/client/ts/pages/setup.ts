@@ -17,6 +17,7 @@ import {
 	type SoberTextFieldElement
 } from '../sober-field';
 import {
+	applySiteFavicon,
 	byId,
 	clearAlert,
 	errorMessage,
@@ -112,6 +113,7 @@ async function loadPage() {
 
 	try {
 		const config = await getSiteConfig();
+		applySiteFavicon(config.faviconUrl);
 		if (config.hasAdmin) {
 			loadingIndicator.hidden = true;
 			doneBlock.hidden = false;

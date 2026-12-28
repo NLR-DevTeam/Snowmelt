@@ -13,6 +13,22 @@ export function siteSettingsSectionsHtml(options: { extended?: boolean; database
 				<s-text-field id="settings-app-url" label="站点地址" placeholder="https://example.com">
 					<div slot="text" id="settings-app-url-error" role="alert" hidden></div>
 				</s-text-field>
+
+				<div class="field">
+					<span class="field-label">站点图标（Favicon）</span>
+					<div class="favicon-upload-row">
+						<div class="favicon-preview" id="settings-favicon-preview" hidden>
+							<img id="settings-favicon-image" alt="站点图标预览" width="24" height="24" />
+						</div>
+						<input id="settings-favicon-file" class="visually-hidden" type="file" accept="image/*,.ico" />
+						<div class="file-picker-row">
+							<s-button type="outlined" id="settings-favicon-pick">选择图标文件</s-button>
+							<span class="field-hint" id="settings-favicon-filename">未选择文件</span>
+						</div>
+						<s-button type="text" id="settings-favicon-remove" hidden>移除图标</s-button>
+					</div>
+					<p class="field-error" id="settings-favicon-error" role="alert" hidden></p>
+				</div>
 			</div>
 		</section>
 

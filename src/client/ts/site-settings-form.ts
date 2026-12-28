@@ -86,6 +86,38 @@ export function createSiteSettingsController(options: {
 	database?: boolean;
 	onChange?: () => void;
 }): SiteSettingsController {
+	const faviconFileInput = byId<HTMLInputElement>('settings-favicon-file');
+	const faviconPickButton = byId('settings-favicon-pick');
+	const faviconPreview = byId('settings-favicon-preview');
+	const faviconPreviewImage = byId<HTMLImageElement>('settings-favicon-image');
+	const faviconFilename = byId('settings-favicon-filename');
+	const faviconRemoveButton = byId('settings-favicon-remove');
+	const faviconError = byId('settings-favicon-error');
+	let pendingFaviconDataUrl: string | null = null;
+	let removeFavicon = false;
+
+	function setFaviconError(message?: string) {
+		faviconError.hidden = !message;
+		faviconError.textContent = message ?? '';
+	}
+
+	function resetFaviconPreview(url: string) {
+		pendingFaviconDataUrl = null;
+		removeFavicon = false;
+		faviconFileInput.value = '';
+		faviconFilename.textContent = '未选择文件';
+		setFaviconError();
+		if (url) {
+			faviconPreviewImage.src = url;
+			faviconPreview.hidden = false;
+			faviconRemoveButton.hidden = false;
+		} else {
+			faviconPreviewImage.removeAttribute('src');
+			faviconPreview.hidden = true;
+			faviconRemoveButton.hidden = true;
+		}
+	}
+
 	const fields: Record<CoreFieldKey, SoberTextFieldElement> = {
 		appName: byId<SoberTextFieldElement>('settings-app-name'),
 		appUrl: byId<SoberTextFieldElement>('settings-app-url'),
@@ -178,6 +210,7 @@ export function createSiteSettingsController(options: {
 	}
 
 	function clearErrors() {
+		setFaviconError();
 		for (const key of fieldKeys) {
 			fieldError(fields[key], errors[key]);
 		}
@@ -242,6 +275,54 @@ export function createSiteSettingsController(options: {
 
 	configureField(fields.appName, '站点名称', 'off');
 	configureField(fields.appUrl, '站点地址', 'url');
+	faviconPickButton.addEventListener('click', () => {
+		faviconFileInput.click();
+	});
+	faviconFileInput.addEventListener('change', () => {
+		setFaviconError();
+		const file = faviconFileInput.files?.[0];
+		if (!file) {
+			return;
+		}
+
+		if (file.size > 512 * 1024) {
+			faviconFileInput.value = '';
+			setFaviconError('图标源文件不能超过 512KB');
+			return;
+		}
+
+		const reader = new FileReader();
+		reader.addEventListener('load', () => {
+			if (typeof reader.result !== 'string') {
+				return;
+			}
+
+			pendingFaviconDataUrl = reader.result;
+			removeFavicon = false;
+			faviconFilename.textContent = file.name;
+			faviconPreviewImage.src = reader.result;
+			faviconPreview.hidden = false;
+			faviconRemoveButton.hidden = false;
+			setFaviconError();
+			options.onChange?.();
+		});
+		reader.addEventListener('error', () => {
+			faviconFileInput.value = '';
+			setFaviconError('无法读取图标文件，请重试');
+		});
+		reader.readAsDataURL(file);
+	});
+	faviconRemoveButton.addEventListener('click', () => {
+		pendingFaviconDataUrl = null;
+		removeFavicon = true;
+		faviconFileInput.value = '';
+		faviconFilename.textContent = '未选择文件';
+		faviconPreviewImage.removeAttribute('src');
+		faviconPreview.hidden = true;
+		faviconRemoveButton.hidden = true;
+		setFaviconError();
+		options.onChange?.();
+	});
 	configureField(fields.suffixes, '允许的邮箱后缀', 'off');
 	configureField(fields.smtpHost, 'SMTP 主机', 'off');
 	configureField(fields.smtpPort, 'SMTP 端口', 'off');
@@ -323,6 +404,7 @@ export function createSiteSettingsController(options: {
 				fields.appUrl.value = nextDefaults.appUrl;
 			}
 			keepFieldLabelFloating(fields.appUrl);
+			resetFaviconPreview(nextDefaults.faviconUrl);
 
 			registrationAllowed.checked = nextDefaults.selfRegistrationAllowed;
 			fields.suffixes.value = nextDefaults.selfRegistrationEmailSuffixes;
@@ -504,6 +586,12 @@ export function createSiteSettingsController(options: {
 				mojangFallbackRememberUuid: strategy === 'offline-remember',
 				mineskinApiKey: mineskinKey
 			};
+			if (pendingFaviconDataUrl) {
+				payload.faviconDataUrl = pendingFaviconDataUrl;
+			}
+			if (removeFavicon) {
+				payload.removeFavicon = true;
+			}
 
 			if (extendedFields && extendedToggles) {
 				payload.trustProxy = extendedToggles.trustProxy.checked;

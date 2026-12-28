@@ -6,10 +6,13 @@ import { getConfBoolean, getConfString } from '../config/getter.ts';
 import { repoRoot } from '../paths.ts';
 import { getRegistrationEmailSuffixes } from './email-suffix.ts';
 import { updateEnvFile } from './env-file.ts';
+import { applyFaviconChange, getFaviconUrl } from './site-favicon.ts';
 
 export interface SiteSettingsBody {
 	appName: string;
 	appUrl: string;
+	faviconDataUrl?: string;
+	removeFavicon?: boolean;
 	selfRegistrationAllowed: boolean;
 	selfRegistrationEmailSuffixes: string;
 	smtpHost: string;
@@ -39,6 +42,7 @@ export interface SiteSettingsBody {
 export interface SiteSettingsDefaults {
 	appName: string;
 	appUrl: string;
+	faviconUrl: string;
 	selfRegistrationAllowed: boolean;
 	selfRegistrationEmailSuffixes: string;
 	smtpHost: string;
@@ -99,6 +103,7 @@ export function readSiteSettings(): SiteSettingsDefaults {
 	return {
 		appName: getConfString('APP_NAME'),
 		appUrl: getConfString('APP_URL'),
+		faviconUrl: getFaviconUrl(),
 		selfRegistrationAllowed: getConfBoolean('SELF_REGISTRATION_ALLOWED'),
 		selfRegistrationEmailSuffixes: getRegistrationEmailSuffixes().join(','),
 		smtpHost: getConfString('SMTP_HOST'),
@@ -261,6 +266,14 @@ export async function saveSiteSettings(
 			ok: false,
 			errorMessage: `配置校验失败：${configErrors.map(formatConfigError).join('；')}`
 		};
+	}
+
+	const faviconResult = await applyFaviconChange({
+		faviconDataUrl: body.faviconDataUrl,
+		removeFavicon: body.removeFavicon
+	});
+	if (!faviconResult.ok) {
+		return { ok: false, errorMessage: faviconResult.errorMessage };
 	}
 
 	await updateEnvFile(path.join(repoRoot, '.env'), updates);

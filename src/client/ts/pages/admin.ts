@@ -28,6 +28,7 @@ import {
 	type SoberTextFieldElement
 } from '../sober-field';
 import {
+	applySiteFavicon,
 	bindChoiceRow,
 	byId,
 	clearAlert,
@@ -821,6 +822,7 @@ async function handleSettingsSave() {
 	try {
 		const updated = await updateAdminSettings(result.payload);
 		settingsController.fill(updated);
+		applySiteFavicon(updated.faviconUrl);
 		setAlert(settingsAlert, 'success', '设置已保存');
 		settingsLoaded = true;
 	} catch (error) {
@@ -844,6 +846,7 @@ async function loadSettings() {
 	try {
 		const defaults: SetupDefaults = await getAdminSettings();
 		settingsController.fill(defaults);
+		applySiteFavicon(defaults.faviconUrl);
 		settingsLoaded = true;
 	} catch (error) {
 		if (redirectIfUnauthorized(error)) {
@@ -1311,6 +1314,7 @@ settingsReloadButton.addEventListener('click', async () => {
 	try {
 		const updated = await reloadAdminSettings();
 		settingsController.fill(updated);
+		applySiteFavicon(updated.faviconUrl);
 		settingsLoaded = true;
 		setAlert(settingsAlert, 'success', '已从 .env 重载配置');
 	} catch (error) {

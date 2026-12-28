@@ -2211,6 +2211,41 @@ s-dialog > [slot='headline'].dialog-headline--closeable,
 	margin: 0;
 }
 
+.favicon-upload-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+}
+
+.favicon-preview {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	flex: 0 0 auto;
+	overflow: hidden;
+	border-radius: var(--md-sys-shape-corner-small);
+	background: var(--md-sys-color-surface-container);
+}
+
+.favicon-preview img {
+	display: block;
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}
+
+.favicon-preview[hidden],
+.favicon-upload-row [hidden] {
+	display: none !important;
+}
+
+.favicon-upload-row .field-hint {
+	margin: 0;
+}
+
 #settings-fallback-settings {
 	padding-top: 16px;
 }

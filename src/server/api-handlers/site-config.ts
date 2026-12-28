@@ -3,6 +3,7 @@ import { db } from '../db/connection.ts';
 import { hasAdmin } from '../db/table/users.ts';
 import type { ApiHandler } from '../types.ts';
 import { getRegistrationEmailSuffixes } from '../utils/email-suffix.ts';
+import { getFaviconUrl } from '../utils/site-favicon.ts';
 
 export default {
 	fastifyRegistrar: app => {
@@ -10,6 +11,7 @@ export default {
 			return {
 				name: getConfString('APP_NAME'),
 				url: getConfString('APP_URL'),
+				faviconUrl: getFaviconUrl(),
 				hasAdmin: await hasAdmin(db),
 				selfRegistrationAllowed: getConfBoolean('SELF_REGISTRATION_ALLOWED'),
 				selfRegistrationEmailSuffixes: getRegistrationEmailSuffixes(),
