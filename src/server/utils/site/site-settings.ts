@@ -26,6 +26,10 @@ export interface SiteSettingsBody {
 	mojangFallbackCopyUuid: boolean;
 	mojangFallbackRememberUuid: boolean;
 	mineskinApiKey: string;
+	mojangSessionserverOverride: string;
+	mojangMinecraftServicesOverride: string;
+	mojangApiOverride: string;
+	mineskinApiOverride: string;
 	trustProxy?: boolean;
 	pgHost?: string;
 	pgPort?: string;
@@ -53,6 +57,10 @@ export interface SiteSettingsDefaults {
 	mojangFallbackEnabled: boolean;
 	mojangFallbackCopyUuid: boolean;
 	mojangFallbackRememberUuid: boolean;
+	mojangSessionserverOverride: string;
+	mojangMinecraftServicesOverride: string;
+	mojangApiOverride: string;
+	mineskinApiOverride: string;
 	hasSmtpUsername: boolean;
 	hasSmtpPassword: boolean;
 	hasMineskinApiKey: boolean;
@@ -81,6 +89,10 @@ const CONFIG_ERROR_MESSAGES: Record<string, string> = {
 	EMAIL_FROM_NAME: '发件人名称不能为空',
 	EMAIL_FROM_EMAIL: '发件人邮箱不能为空',
 	MINESKIN_API_KEY: '开启正版回退时必须填写 Mineskin API Key',
+	MOJANG_SESSIONSERVER_OVERRIDE: '正版会话服务器地址必须是 http 或 https 开头的完整地址，不能包含查询参数或片段',
+	MOJANG_MINECRAFTSERVICES_OVERRIDE: 'Minecraft Services API 地址必须是 http 或 https 开头的完整地址，不能包含查询参数或片段',
+	MOJANG_API_OVERRIDE: 'Mojang 账号 API 地址必须是 http 或 https 开头的完整地址，不能包含查询参数或片段',
+	MINESKIN_API_OVERRIDE: 'Mineskin API 地址必须是 http 或 https 开头的完整地址，不能包含查询参数或片段',
 	PG_HOST: '数据库主机不能为空',
 	PG_PORT: '数据库端口必须是数字',
 	PG_USERNAME: '数据库用户名不能为空',
@@ -114,6 +126,10 @@ export function readSiteSettings(): SiteSettingsDefaults {
 		mojangFallbackEnabled: getConfBoolean('MOJANG_FALLBACK_ENABLED'),
 		mojangFallbackCopyUuid: getConfBoolean('MOJANG_FALLBACK_COPY_UUID'),
 		mojangFallbackRememberUuid: getConfBoolean('MOJANG_FALLBACK_REMEMBER_UUID'),
+		mojangSessionserverOverride: getConfString('MOJANG_SESSIONSERVER_OVERRIDE'),
+		mojangMinecraftServicesOverride: getConfString('MOJANG_MINECRAFTSERVICES_OVERRIDE'),
+		mojangApiOverride: getConfString('MOJANG_API_OVERRIDE'),
+		mineskinApiOverride: getConfString('MINESKIN_API_OVERRIDE'),
 		hasSmtpUsername: getConfString('SMTP_USERNAME') !== '',
 		hasSmtpPassword: getConfString('SMTP_PASSWORD') !== '',
 		hasMineskinApiKey: getConfString('MINESKIN_API_KEY') !== '',
@@ -185,7 +201,11 @@ export async function saveSiteSettings(
 		EMAIL_FROM_EMAIL: emailFromEmail,
 		MOJANG_FALLBACK_ENABLED: String(body.mojangFallbackEnabled),
 		MOJANG_FALLBACK_COPY_UUID: String(body.mojangFallbackCopyUuid),
-		MOJANG_FALLBACK_REMEMBER_UUID: String(body.mojangFallbackCopyUuid ? false : body.mojangFallbackRememberUuid)
+		MOJANG_FALLBACK_REMEMBER_UUID: String(body.mojangFallbackCopyUuid ? false : body.mojangFallbackRememberUuid),
+		MOJANG_SESSIONSERVER_OVERRIDE: body.mojangSessionserverOverride.trim(),
+		MOJANG_MINECRAFTSERVICES_OVERRIDE: body.mojangMinecraftServicesOverride.trim(),
+		MOJANG_API_OVERRIDE: body.mojangApiOverride.trim(),
+		MINESKIN_API_OVERRIDE: body.mineskinApiOverride.trim()
 	};
 
 	const smtpUsername = body.smtpUsername.trim();

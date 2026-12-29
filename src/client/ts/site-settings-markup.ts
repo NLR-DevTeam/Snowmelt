@@ -196,6 +196,28 @@ export function siteSettingsSectionsHtml(options: { extended?: boolean; database
 					</div>
 				</div>
 			</div>
+
+			<div class="field settings-api-overrides" role="group" aria-labelledby="settings-api-overrides-label">
+				<span class="field-label" id="settings-api-overrides-label">API 地址</span>
+				<p class="field-hint">留空时使用官方地址，支持带路径前缀，例如 https://xx.example.com/path/</p>
+				<div class="form-stack">
+					<s-text-field id="settings-mojang-sessionserver-override" label="正版会话服务器地址" placeholder="https://sessionserver.mojang.com">
+						<div slot="text" id="settings-mojang-sessionserver-override-error" role="alert" hidden></div>
+					</s-text-field>
+
+					<s-text-field id="settings-mojang-minecraft-services-override" label="Minecraft Services API 地址" placeholder="https://api.minecraftservices.com">
+						<div slot="text" id="settings-mojang-minecraft-services-override-error" role="alert" hidden></div>
+					</s-text-field>
+
+					<s-text-field id="settings-mojang-api-override" label="Mojang 账号 API 地址" placeholder="https://api.mojang.com">
+						<div slot="text" id="settings-mojang-api-override-error" role="alert" hidden></div>
+					</s-text-field>
+
+					<s-text-field id="settings-mineskin-api-override" label="Mineskin API 地址" placeholder="https://api.mineskin.org">
+						<div slot="text" id="settings-mineskin-api-override-error" role="alert" hidden></div>
+					</s-text-field>
+				</div>
+			</div>
 		</section>
 
 		${

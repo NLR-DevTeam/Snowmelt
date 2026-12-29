@@ -1,6 +1,7 @@
 import { sign } from 'node:crypto';
 import { getConfBoolean, getConfString } from '../../config/getter.ts';
 import { signaturePriKey } from '../../data.ts';
+import { resolveMinecraftServiceUrl } from './service-url.ts';
 
 function bufferToDataUrl(mimeType: string, buffer: Buffer) {
 	return `data:${mimeType};base64,${buffer.toString('base64')}`;
@@ -37,7 +38,7 @@ export async function generateSkinSignature(image: Buffer, sha: string, variant:
 	}
 
 	const skinDataUrl = bufferToDataUrl('image/png', image);
-	const resp = await fetch('https://api.mineskin.org/v2/generate', {
+	const resp = await fetch(resolveMinecraftServiceUrl('mineskin', 'v2/generate'), {
 		method: 'POST',
 		headers: {
 			Accept: 'application/json',

@@ -169,7 +169,11 @@ const siteCoreProperties = {
 	mojangFallbackEnabled: { type: 'boolean' },
 	mojangFallbackCopyUuid: { type: 'boolean' },
 	mojangFallbackRememberUuid: { type: 'boolean' },
-	mineskinApiKey: { type: 'string', maxLength: 500 }
+	mineskinApiKey: { type: 'string', maxLength: 500 },
+	mojangSessionserverOverride: { type: 'string', maxLength: 500 },
+	mojangMinecraftServicesOverride: { type: 'string', maxLength: 500 },
+	mojangApiOverride: { type: 'string', maxLength: 500 },
+	mineskinApiOverride: { type: 'string', maxLength: 500 }
 } as const satisfies Record<string, JSONSchema>;
 
 const siteCoreRequired = [
@@ -187,7 +191,11 @@ const siteCoreRequired = [
 	'mojangFallbackEnabled',
 	'mojangFallbackCopyUuid',
 	'mojangFallbackRememberUuid',
-	'mineskinApiKey'
+	'mineskinApiKey',
+	'mojangSessionserverOverride',
+	'mojangMinecraftServicesOverride',
+	'mojangApiOverride',
+	'mineskinApiOverride'
 ] as const;
 
 export const setupBodySchema = {

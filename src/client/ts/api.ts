@@ -113,6 +113,10 @@ export interface SetupDefaults {
 	mojangFallbackEnabled: boolean;
 	mojangFallbackCopyUuid: boolean;
 	mojangFallbackRememberUuid: boolean;
+	mojangSessionserverOverride: string;
+	mojangMinecraftServicesOverride: string;
+	mojangApiOverride: string;
+	mineskinApiOverride: string;
 	hasSmtpUsername: boolean;
 	hasSmtpPassword: boolean;
 	hasMineskinApiKey: boolean;
@@ -147,6 +151,10 @@ export interface SiteSettingsPayload {
 	mojangFallbackCopyUuid: boolean;
 	mojangFallbackRememberUuid: boolean;
 	mineskinApiKey: string;
+	mojangSessionserverOverride: string;
+	mojangMinecraftServicesOverride: string;
+	mojangApiOverride: string;
+	mineskinApiOverride: string;
 	trustProxy?: boolean;
 	pgHost?: string;
 	pgPort?: string;

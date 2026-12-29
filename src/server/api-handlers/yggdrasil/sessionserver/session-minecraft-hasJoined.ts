@@ -5,6 +5,7 @@ import { db } from '../../../db/connection.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
 import { getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
+import { resolveMinecraftServiceUrl } from '../../../utils/minecraft/service-url.ts';
 import { toSignedUUID } from '../../../utils/minecraft/uuid.ts';
 
 export default {
@@ -26,10 +27,13 @@ export default {
 
 					try {
 						const resp = await fetch(
-							'https://sessionserver.mojang.com/session/minecraft/hasJoined?username=' +
-								encodeURIComponent(query.username) +
-								'&serverId=' +
-								encodeURIComponent(query.serverId)
+							resolveMinecraftServiceUrl(
+								'sessionserver',
+								'session/minecraft/hasJoined?username=' +
+									encodeURIComponent(query.username) +
+									'&serverId=' +
+									encodeURIComponent(query.serverId)
+							)
 						);
 
 						const code = resp.status;

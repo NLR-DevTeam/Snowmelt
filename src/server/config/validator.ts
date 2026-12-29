@@ -29,6 +29,10 @@ export function validateConfig(target: Record<string, string>): string[] {
 			['MOJANG_FALLBACK_ENABLED', anything],
 			['MOJANG_FALLBACK_COPY_UUID', anything],
 			['MOJANG_FALLBACK_REMEMBER_UUID', anything],
+			['MOJANG_SESSIONSERVER_OVERRIDE', isOptionalHttpBaseUrl],
+			['MOJANG_MINECRAFTSERVICES_OVERRIDE', isOptionalHttpBaseUrl],
+			['MOJANG_API_OVERRIDE', isOptionalHttpBaseUrl],
+			['MINESKIN_API_OVERRIDE', isOptionalHttpBaseUrl],
 			[
 				'MINESKIN_API_KEY',
 				v => [
@@ -63,6 +67,25 @@ function anything(): ReasonComplex {
 
 function isNotEmpty(value: string): ReasonComplex {
 	return [value.trim() !== '', 'is empty'];
+}
+
+function isOptionalHttpBaseUrl(value: string | undefined): ReasonComplex {
+	const trimmed = (value ?? '').trim();
+	if (!trimmed) {
+		return [true, ''];
+	}
+
+	if (trimmed.includes('?') || trimmed.includes('#')) {
+		return [false, 'is not a valid http(s) base URL without query or fragment'];
+	}
+
+	try {
+		const url = new URL(trimmed);
+		const isValid = url.protocol === 'http:' || url.protocol === 'https:';
+		return [isValid, 'is not a valid http(s) base URL without query or fragment'];
+	} catch {
+		return [false, 'is not a valid http(s) base URL without query or fragment'];
+	}
 }
 
 function isNumber(value: string): ReasonComplex {

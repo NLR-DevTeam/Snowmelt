@@ -2250,6 +2250,10 @@ s-dialog > [slot='headline'].dialog-headline--closeable,
 	padding-top: 16px;
 }
 
+.settings-api-overrides {
+	margin-top: 16px;
+}
+
 .collapse-region .radio-fieldset {
 	gap: 2px;
 }

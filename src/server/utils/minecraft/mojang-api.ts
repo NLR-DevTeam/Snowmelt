@@ -3,6 +3,7 @@ import { getConfBoolean } from '../../config/getter.ts';
 import { db } from '../../db/connection.ts';
 import { appendUUIDMapHistory, insertUUIDMap, queryUUIDMap, type MojangUUIDMap } from '../../db/table/mojang-uuid-map.ts';
 import type { ProfileDetail } from '../../types.ts';
+import { resolveMinecraftServiceUrl } from './service-url.ts';
 import { offlinePlayerUUID, toSignedUUID } from './uuid.ts';
 
 const UUID_CACHE_TTL = 1000 * 60 * 30;
@@ -35,8 +36,10 @@ export interface PremiumProfileLookup {
 }
 
 const PREMIUM_PROFILE_ENDPOINTS = [
-	(username: string) => `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(username)}`,
-	(username: string) => `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(username)}`
+	(username: string) =>
+		resolveMinecraftServiceUrl('minecraftServices', `minecraft/profile/lookup/name/${encodeURIComponent(username)}`),
+	(username: string) =>
+		resolveMinecraftServiceUrl('api', `users/profiles/minecraft/${encodeURIComponent(username)}`)
 ];
 
 export async function queryPremiumProfileStrict(username: string): Promise<PremiumProfileLookup | null> {
@@ -188,9 +191,12 @@ export async function queryUUIDByName(username: string) {
 
 export async function queryNameByUUID(uuid: string): Promise<string | null> {
 	try {
-		const resp = await fetch(`https://api.minecraftservices.com/minecraft/profile/lookup/${uuid.replaceAll('-', '')}`, {
-			signal: AbortSignal.timeout(8000)
-		});
+		const resp = await fetch(
+			resolveMinecraftServiceUrl('minecraftServices', `minecraft/profile/lookup/${uuid.replaceAll('-', '')}`),
+			{
+				signal: AbortSignal.timeout(8000)
+			}
+		);
 		if (!resp.ok) {
 			return null;
 		}
@@ -221,13 +227,16 @@ export async function queryDetailsByNames(names: string[]): Promise<ProfileDetai
 
 	if (remaining.length) {
 		try {
-			const resp = await fetch('https://api.minecraftservices.com/minecraft/profile/lookup/bulk/byname', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify(remaining)
-			});
+			const resp = await fetch(
+				resolveMinecraftServiceUrl('minecraftServices', 'minecraft/profile/lookup/bulk/byname'),
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(remaining)
+				}
+			);
 
 			const data = (await resp.json()) as ProfileDetail[];
 			for (const it of data) {
@@ -248,7 +257,7 @@ export async function queryDetailsByNames(names: string[]): Promise<ProfileDetai
 
 export async function queryFullProfile(uuid: string) {
 	try {
-		const resp = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`);
+		const resp = await fetch(resolveMinecraftServiceUrl('sessionserver', `session/minecraft/profile/${uuid}`));
 		const data = await resp.json();
 		return data;
 	} catch {

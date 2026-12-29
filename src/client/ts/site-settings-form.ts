@@ -20,7 +20,11 @@ type CoreFieldKey =
 	| 'smtpPassword'
 	| 'fromName'
 	| 'fromEmail'
-	| 'mineskinKey';
+	| 'mineskinKey'
+	| 'mojangSessionserverOverride'
+	| 'mojangMinecraftServicesOverride'
+	| 'mojangApiOverride'
+	| 'mineskinApiOverride';
 
 type ExtendedFieldKey = 'selfNameChangeInterval';
 
@@ -67,6 +71,26 @@ export interface SiteSettingsController {
 }
 
 const DURATION_PATTERN = /^\d+(?:\.\d+)?\s*(?:ms|s|m|h|d|w|mo|y)?$/i;
+
+const OVERRIDE_FIELD_KEYS = [
+	'mojangSessionserverOverride',
+	'mojangMinecraftServicesOverride',
+	'mojangApiOverride',
+	'mineskinApiOverride'
+] as const satisfies readonly CoreFieldKey[];
+
+function isValidServiceBaseUrl(value: string) {
+	if (value.includes('?') || value.includes('#')) {
+		return false;
+	}
+
+	try {
+		const parsed = new URL(value);
+		return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+	} catch {
+		return false;
+	}
+}
 
 function wireRow(control: HTMLElement) {
 	const row = control.closest<HTMLElement>('.choice-row, .switch-row');
@@ -128,7 +152,11 @@ export function createSiteSettingsController(options: {
 		smtpPassword: byId<SoberTextFieldElement>('settings-smtp-password'),
 		fromName: byId<SoberTextFieldElement>('settings-from-name'),
 		fromEmail: byId<SoberTextFieldElement>('settings-from-email'),
-		mineskinKey: byId<SoberTextFieldElement>('settings-mineskin-key')
+		mineskinKey: byId<SoberTextFieldElement>('settings-mineskin-key'),
+		mojangSessionserverOverride: byId<SoberTextFieldElement>('settings-mojang-sessionserver-override'),
+		mojangMinecraftServicesOverride: byId<SoberTextFieldElement>('settings-mojang-minecraft-services-override'),
+		mojangApiOverride: byId<SoberTextFieldElement>('settings-mojang-api-override'),
+		mineskinApiOverride: byId<SoberTextFieldElement>('settings-mineskin-api-override')
 	};
 
 	const errors: Record<CoreFieldKey, HTMLElement> = {
@@ -141,7 +169,11 @@ export function createSiteSettingsController(options: {
 		smtpPassword: byId('settings-smtp-password-error'),
 		fromName: byId('settings-from-name-error'),
 		fromEmail: byId('settings-from-email-error'),
-		mineskinKey: byId('settings-mineskin-key-error')
+		mineskinKey: byId('settings-mineskin-key-error'),
+		mojangSessionserverOverride: byId('settings-mojang-sessionserver-override-error'),
+		mojangMinecraftServicesOverride: byId('settings-mojang-minecraft-services-override-error'),
+		mojangApiOverride: byId('settings-mojang-api-override-error'),
+		mineskinApiOverride: byId('settings-mineskin-api-override-error')
 	};
 
 	const extendedFields: ExtendedFields | null = options.extended
@@ -331,6 +363,10 @@ export function createSiteSettingsController(options: {
 	configureField(fields.fromName, '发件人名称', 'off');
 	configureField(fields.fromEmail, '发件人邮箱', 'email');
 	configureField(fields.mineskinKey, 'Mineskin API Key', 'off');
+	configureField(fields.mojangSessionserverOverride, '正版会话服务器地址', 'url');
+	configureField(fields.mojangMinecraftServicesOverride, 'Minecraft Services API 地址', 'url');
+	configureField(fields.mojangApiOverride, 'Mojang 账号 API 地址', 'url');
+	configureField(fields.mineskinApiOverride, 'Mineskin API 地址', 'url');
 	addPasswordToggle(fields.smtpPassword);
 	addPasswordToggle(fields.mineskinKey);
 
@@ -433,6 +469,13 @@ export function createSiteSettingsController(options: {
 			mineskinKeyStatus.textContent = nextDefaults.hasMineskinApiKey
 				? '当前已配置，留空则保留现有密钥；'
 				: '开启正版回退时必填，用于生成正版皮肤签名；';
+			fields.mojangSessionserverOverride.value = nextDefaults.mojangSessionserverOverride;
+			fields.mojangMinecraftServicesOverride.value = nextDefaults.mojangMinecraftServicesOverride;
+			fields.mojangApiOverride.value = nextDefaults.mojangApiOverride;
+			fields.mineskinApiOverride.value = nextDefaults.mineskinApiOverride;
+			for (const key of OVERRIDE_FIELD_KEYS) {
+				keepFieldLabelFloating(fields[key]);
+			}
 
 			if (extendedFields && extendedToggles) {
 				extendedFields.selfNameChangeInterval.value = nextDefaults.selfNameChangeInterval;
@@ -527,6 +570,13 @@ export function createSiteSettingsController(options: {
 				fail('mineskinKey', '不能为空', firstInvalid);
 			}
 
+			for (const key of OVERRIDE_FIELD_KEYS) {
+				const value = fields[key].value.trim();
+				if (value && !isValidServiceBaseUrl(value)) {
+					fail(key, '请输入 http 或 https 开头的完整地址，不要包含查询参数或片段', firstInvalid);
+				}
+			}
+
 			if (extendedFields && extendedErrors && extendedToggles) {
 				const interval = extendedFields.selfNameChangeInterval.value.trim();
 				if (!interval) {
@@ -584,7 +634,11 @@ export function createSiteSettingsController(options: {
 				mojangFallbackEnabled: fallback,
 				mojangFallbackCopyUuid: strategy === 'copy',
 				mojangFallbackRememberUuid: strategy === 'offline-remember',
-				mineskinApiKey: mineskinKey
+				mineskinApiKey: mineskinKey,
+				mojangSessionserverOverride: fields.mojangSessionserverOverride.value.trim(),
+				mojangMinecraftServicesOverride: fields.mojangMinecraftServicesOverride.value.trim(),
+				mojangApiOverride: fields.mojangApiOverride.value.trim(),
+				mineskinApiOverride: fields.mineskinApiOverride.value.trim()
 			};
 			if (pendingFaviconDataUrl) {
 				payload.faviconDataUrl = pendingFaviconDataUrl;
