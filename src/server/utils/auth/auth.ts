@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { db } from '../db/connection.ts';
-import { queryUser, type User } from '../db/table/users.ts';
+import { db } from '../../db/connection.ts';
+import { queryUser, type User } from '../../db/table/users.ts';
 
 declare module 'fastify' {
 	interface FastifyRequest {

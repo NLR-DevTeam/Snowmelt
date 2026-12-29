@@ -1,19 +1,14 @@
-import { signoutBodySchema } from '../../../api-schema.ts';
+import { signoutBodySchema, type SignoutBody } from '../../../api-schema.ts';
 import { db } from '../../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../../db/table/access-tokens.ts';
 import { queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { invalidCredentials } from '../../../utils/api-error.ts';
-import { verifyPassword } from '../../../utils/password.ts';
-
-interface SignoutBody {
-	username: string;
-	password: string;
-}
+import { invalidCredentials } from '../../../utils/errors/api-error.ts';
+import { verifyPassword } from '../../../utils/auth/password.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.post(
+		app.post<{ Body: SignoutBody }>(
 			'/yggdrasil/authserver/signout',
 			{
 				schema: {
@@ -22,7 +17,15 @@ export default {
 				config: {
 					rateLimit: {
 						keyGenerator(req) {
-							return (req.body as SignoutBody).username || req.ip;
+							const body = req.body;
+							if (body && typeof body === 'object' && 'username' in body) {
+								const username = body.username;
+								if (typeof username === 'string' && username) {
+									return username;
+								}
+							}
+
+							return req.ip;
 						},
 						max: 3,
 						timeWindow: '1m',
@@ -31,7 +34,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const body = req.body as SignoutBody;
+				const body = req.body;
 				const targetUser = await queryUser(db, { email: body.username });
 				if (!targetUser || targetUser.suspended || !(await verifyPassword(body.password, targetUser.password!))) {
 					return invalidCredentials(res);

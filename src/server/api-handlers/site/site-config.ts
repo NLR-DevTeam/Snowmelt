@@ -1,9 +1,9 @@
-import { getConfBoolean, getConfDuration, getConfString } from '../config/getter.ts';
-import { db } from '../db/connection.ts';
-import { hasAdmin } from '../db/table/users.ts';
-import type { ApiHandler } from '../types.ts';
-import { getRegistrationEmailSuffixes } from '../utils/email-suffix.ts';
-import { getFaviconUrl } from '../utils/site-favicon.ts';
+import { getConfBoolean, getConfDuration, getConfString } from '../../config/getter.ts';
+import { db } from '../../db/connection.ts';
+import { hasAdmin } from '../../db/table/users.ts';
+import type { ApiHandler } from '../../types.ts';
+import { getRegistrationEmailSuffixes } from '../../utils/site/email-suffix.ts';
+import { getFaviconUrl } from '../../utils/site/site-favicon.ts';
 
 export default {
 	fastifyRegistrar: app => {

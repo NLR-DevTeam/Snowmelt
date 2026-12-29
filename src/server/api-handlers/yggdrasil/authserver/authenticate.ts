@@ -1,27 +1,16 @@
-import { authenticateBodySchema } from '../../../api-schema.ts';
+import { authenticateBodySchema, type AuthenticateBody } from '../../../api-schema.ts';
 import { db } from '../../../db/connection.ts';
 import { insertToken } from '../../../db/table/access-tokens.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
 import { getUserInfo, getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { accessDenied, invalidCredentials, noProfile } from '../../../utils/api-error.ts';
-import { verifyPassword } from '../../../utils/password.ts';
-import { randomAccessToken, randomClientToken } from '../../../utils/token-generator.ts';
-
-interface AuthenticateBody {
-	username: string;
-	password: string;
-	clientToken?: string;
-	requestUser?: boolean;
-	agent?: {
-		name: string;
-		version: number;
-	};
-}
+import { accessDenied, invalidCredentials, noProfile } from '../../../utils/errors/api-error.ts';
+import { verifyPassword } from '../../../utils/auth/password.ts';
+import { randomAccessToken, randomClientToken } from '../../../utils/auth/token-generator.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.post(
+		app.post<{ Body: AuthenticateBody }>(
 			'/yggdrasil/authserver/authenticate',
 			{
 				schema: {
@@ -36,7 +25,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const body = req.body as AuthenticateBody;
+				const body = req.body;
 				const targetUser = await queryUser(db, { email: body.username });
 				if (!targetUser || targetUser.suspended || !(await verifyPassword(body.password, targetUser.password!))) {
 					return invalidCredentials(res);

@@ -1,17 +1,12 @@
-import { setupBodySchema } from '../api-schema.ts';
-import { db } from '../db/connection.ts';
-import { hasAdmin, insertUser, queryUser, toPublicUser } from '../db/table/users.ts';
-import type { ApiHandler } from '../types.ts';
-import { conflict, illegalArgument } from '../utils/api-error.ts';
-import { setAuthCookie } from '../utils/auth.ts';
-import { isUniqueViolation } from '../utils/db-error.ts';
-import { hashPassword } from '../utils/password.ts';
-import { readSiteSettings, saveSiteSettings, type SiteSettingsBody } from '../utils/site-settings.ts';
-
-interface SetupBody extends SiteSettingsBody {
-	email: string;
-	password: string;
-}
+import { setupBodySchema, type SetupBody } from '../../api-schema.ts';
+import { db } from '../../db/connection.ts';
+import { hasAdmin, insertUser, queryUser, toPublicUser } from '../../db/table/users.ts';
+import type { ApiHandler } from '../../types.ts';
+import { conflict, illegalArgument } from '../../utils/errors/api-error.ts';
+import { setAuthCookie } from '../../utils/auth/auth.ts';
+import { isUniqueViolation } from '../../utils/errors/db-error.ts';
+import { hashPassword } from '../../utils/auth/password.ts';
+import { readSiteSettings, saveSiteSettings } from '../../utils/site/site-settings.ts';
 
 export default {
 	fastifyRegistrar: app => {

@@ -1,5 +1,5 @@
-import type { ApiHandler } from '../types.ts';
-import { readFaviconFile } from '../utils/site-favicon.ts';
+import type { ApiHandler } from '../../types.ts';
+import { readFaviconFile } from '../../utils/site/site-favicon.ts';
 
 export default {
 	fastifyRegistrar: app => {

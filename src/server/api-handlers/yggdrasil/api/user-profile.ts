@@ -1,20 +1,16 @@
-import { userProfileParamsSchema } from '../../../api-schema.ts';
+import { userProfileParamsSchema, type UserProfileParams } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
 import { db } from '../../../db/connection.ts';
 import { updateUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { invalidSkin, malformedRequest, skinChangeNotAllowed, unauthorized } from '../../../utils/api-error.ts';
-import { authorize } from '../../../utils/bearer-token-validator.ts';
-import { createCache } from '../../../utils/skin-cache.ts';
-import { toValidatedSkin } from '../../../utils/skin-validator.ts';
-
-interface UserProfileParams {
-	uuid: string;
-}
+import { invalidSkin, malformedRequest, skinChangeNotAllowed, unauthorized } from '../../../utils/errors/api-error.ts';
+import { authorize } from '../../../utils/auth/bearer-token-validator.ts';
+import { createCache } from '../../../utils/minecraft/skin-cache.ts';
+import { toValidatedSkin } from '../../../utils/minecraft/skin-validator.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.put(
+		app.put<{ Params: UserProfileParams }>(
 			'/yggdrasil/api/user/profile/:uuid/skin',
 			{
 				schema: {
@@ -27,7 +23,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const { uuid } = req.params as UserProfileParams;
+				const { uuid } = req.params;
 
 				const result = await authorize(req, uuid);
 				if (!result) {
@@ -42,19 +38,20 @@ export default {
 					return malformedRequest(res);
 				}
 
-				const data: any = {};
+				const data: Record<string, unknown> = {};
 				const fileData: Buffer[] = [];
 
 				const parts = req.parts();
-				for await (let part of parts) {
-					if (part.type == 'file') {
+				for await (const part of parts) {
+					if (part.type === 'file') {
 						fileData.push(await part.toBuffer());
 					} else {
 						data[part.fieldname] = part.value;
 					}
 				}
 
-				if (!['', 'slim'].includes(data.model) || !fileData.length) {
+				const model = typeof data.model === 'string' ? data.model : null;
+				if ((model !== '' && model !== 'slim') || fileData.length === 0) {
 					return malformedRequest(res);
 				}
 
@@ -63,10 +60,11 @@ export default {
 					return invalidSkin(res);
 				}
 
-				const hash = await createCache(skin, data.model == 'slim' ? 'slim' : 'classic');
+				const variant = model === 'slim' ? 'slim' : 'classic';
+				const hash = await createCache(skin, variant);
 				await updateUser(db, result.user.email, {
 					skin_hash: hash,
-					skin_slim: data.model == 'slim',
+					skin_slim: variant === 'slim',
 					updated_at: new Date()
 				});
 
@@ -74,7 +72,7 @@ export default {
 			}
 		);
 
-		app.delete(
+		app.delete<{ Params: UserProfileParams }>(
 			'/yggdrasil/api/user/profile/:uuid/skin',
 			{
 				schema: {
@@ -82,7 +80,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const { uuid } = req.params as UserProfileParams;
+				const { uuid } = req.params;
 
 				const result = await authorize(req, uuid);
 				if (!result) {

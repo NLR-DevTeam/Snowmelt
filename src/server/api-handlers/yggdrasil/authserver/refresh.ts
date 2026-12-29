@@ -1,22 +1,15 @@
-import { refreshBodySchema } from '../../../api-schema.ts';
+import { refreshBodySchema, type RefreshBody } from '../../../api-schema.ts';
 import { db } from '../../../db/connection.ts';
 import { queryToken, updateToken } from '../../../db/table/access-tokens.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
 import { getUserInfo, getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler, type GameProfile } from '../../../types.ts';
-import { accessDenied, invalidProfile, invalidToken } from '../../../utils/api-error.ts';
-import { randomAccessToken } from '../../../utils/token-generator.ts';
-
-interface RefreshBody {
-	accessToken: string;
-	clientToken?: string;
-	requestUser?: boolean;
-	selectedProfile?: GameProfile;
-}
+import { accessDenied, invalidProfile, invalidToken } from '../../../utils/errors/api-error.ts';
+import { randomAccessToken } from '../../../utils/auth/token-generator.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.post(
+		app.post<{ Body: RefreshBody }>(
 			'/yggdrasil/authserver/refresh',
 			{
 				schema: {
@@ -24,7 +17,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const body = req.body as RefreshBody;
+				const body = req.body;
 				const targetToken = await queryToken(db, body.accessToken);
 				if (!targetToken || (body.clientToken && body.clientToken != targetToken.clientToken)) {
 					return invalidToken(res);

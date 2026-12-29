@@ -1,4 +1,4 @@
-import { resetPasswordBodySchema } from '../../api-schema.ts';
+import { resetPasswordBodySchema, type ResetPasswordBody } from '../../api-schema.ts';
 import { db } from '../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../db/table/access-tokens.ts';
 import {
@@ -8,15 +8,9 @@ import {
 } from '../../db/table/password-reset-codes.ts';
 import { queryUser, updateUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { illegalArgument } from '../../utils/api-error.ts';
-import { hashPassword } from '../../utils/password.ts';
-import { PASSWORD_RESET_MAX_ATTEMPTS, verifyPasswordResetCode } from '../../utils/password-reset.ts';
-
-interface ResetPasswordBody {
-	email: string;
-	code: string;
-	newPassword: string;
-}
+import { illegalArgument } from '../../utils/errors/api-error.ts';
+import { hashPassword } from '../../utils/auth/password.ts';
+import { PASSWORD_RESET_MAX_ATTEMPTS, verifyPasswordResetCode } from '../../utils/auth/password-reset.ts';
 
 export default {
 	fastifyRegistrar: app => {

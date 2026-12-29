@@ -1,5 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { getConfString } from '../config/getter.ts';
+import { getConfString } from '../../config/getter.ts';
 
 export const PASSWORD_RESET_CODE_TTL_MS = 15 * 60 * 1000;
 export const PASSWORD_RESET_MAX_ATTEMPTS = 5;

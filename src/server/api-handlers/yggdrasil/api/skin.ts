@@ -1,14 +1,10 @@
-import { skinParamsSchema } from '../../../api-schema.ts';
+import { skinParamsSchema, type SkinParams } from '../../../api-schema.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { readCache } from '../../../utils/skin-cache.ts';
-
-interface SkinParams {
-	sha: string;
-}
+import { readCache } from '../../../utils/minecraft/skin-cache.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.get(
+		app.get<{ Params: SkinParams }>(
 			'/yggdrasil/api/skin/:sha',
 			{
 				schema: {
@@ -16,7 +12,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const { sha } = req.params as SkinParams;
+				const { sha } = req.params;
 				const skin = await readCache(sha);
 				if (!skin) {
 					return res.code(404).send({ error: 'Skin not found.' });

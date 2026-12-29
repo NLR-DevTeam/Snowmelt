@@ -1,18 +1,14 @@
-import { forgotPasswordBodySchema } from '../../api-schema.ts';
+import { forgotPasswordBodySchema, type ForgotPasswordBody } from '../../api-schema.ts';
 import { db } from '../../db/connection.ts';
 import { upsertPasswordResetCode } from '../../db/table/password-reset-codes.ts';
 import { queryUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { sendPasswordResetCodeEmail } from '../../utils/mail.ts';
+import { sendPasswordResetCodeEmail } from '../../utils/mail/mail.ts';
 import {
 	generatePasswordResetCode,
 	hashPasswordResetCode,
 	PASSWORD_RESET_CODE_TTL_MS
-} from '../../utils/password-reset.ts';
-
-interface ForgotPasswordBody {
-	email: string;
-}
+} from '../../utils/auth/password-reset.ts';
 
 export default {
 	fastifyRegistrar: app => {

@@ -1,8 +1,8 @@
 import { LRUCache } from 'lru-cache';
-import { getConfBoolean } from '../config/getter.ts';
-import { db } from '../db/connection.ts';
-import { appendUUIDMapHistory, insertUUIDMap, queryUUIDMap, type MojangUUIDMap } from '../db/table/mojang-uuid-map.ts';
-import type { ProfileDetail } from '../types.ts';
+import { getConfBoolean } from '../../config/getter.ts';
+import { db } from '../../db/connection.ts';
+import { appendUUIDMapHistory, insertUUIDMap, queryUUIDMap, type MojangUUIDMap } from '../../db/table/mojang-uuid-map.ts';
+import type { ProfileDetail } from '../../types.ts';
 import { offlinePlayerUUID, toSignedUUID } from './uuid.ts';
 
 const UUID_CACHE_TTL = 1000 * 60 * 30;

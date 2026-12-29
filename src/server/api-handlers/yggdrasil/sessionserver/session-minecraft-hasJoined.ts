@@ -1,20 +1,15 @@
-import { hasJoinedQuerySchema } from '../../../api-schema.ts';
+import { hasJoinedQuerySchema, type HasJoinedQuery } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
 import { sessions } from '../../../data.ts';
 import { db } from '../../../db/connection.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
 import { getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { toSignedUUID } from '../../../utils/uuid.ts';
-
-interface HasJoinedQuery {
-	username: string;
-	serverId: string;
-}
+import { toSignedUUID } from '../../../utils/minecraft/uuid.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.get(
+		app.get<{ Querystring: HasJoinedQuery }>(
 			'/yggdrasil/sessionserver/session/minecraft/hasJoined',
 			{
 				schema: {
@@ -22,7 +17,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const query = req.query as HasJoinedQuery;
+				const query = req.query;
 				const searched = await queryUser(db, { profile_name: query.username });
 				if (!searched) {
 					if (!getConfBoolean('MOJANG_FALLBACK_ENABLED')) {

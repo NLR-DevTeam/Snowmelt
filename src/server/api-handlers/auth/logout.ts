@@ -1,5 +1,5 @@
 import type { ApiHandler } from '../../types.ts';
-import { clearAuthCookie } from '../../utils/auth.ts';
+import { clearAuthCookie } from '../../utils/auth/auth.ts';
 
 export default {
 	fastifyRegistrar: app => {

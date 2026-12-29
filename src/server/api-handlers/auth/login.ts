@@ -1,15 +1,10 @@
-import { loginBodySchema } from '../../api-schema.ts';
+import { loginBodySchema, type LoginBody } from '../../api-schema.ts';
 import { db } from '../../db/connection.ts';
 import { queryUser, toPublicUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { forbidden, unauthorizedMessage } from '../../utils/api-error.ts';
-import { setAuthCookie } from '../../utils/auth.ts';
-import { verifyPassword } from '../../utils/password.ts';
-
-interface LoginBody {
-	email: string;
-	password: string;
-}
+import { forbidden, unauthorizedMessage } from '../../utils/errors/api-error.ts';
+import { setAuthCookie } from '../../utils/auth/auth.ts';
+import { verifyPassword } from '../../utils/auth/password.ts';
 
 export default {
 	fastifyRegistrar: app => {

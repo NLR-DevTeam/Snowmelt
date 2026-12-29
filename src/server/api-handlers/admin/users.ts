@@ -2,7 +2,11 @@ import {
 	adminCreateUserBodySchema,
 	adminUpdateUserBodySchema,
 	adminUserParamsSchema,
-	adminUsersQuerySchema
+	adminUsersQuerySchema,
+	type AdminCreateUserBody,
+	type AdminUpdateUserBody,
+	type AdminUserParams,
+	type AdminUsersQuery
 } from '../../api-schema.ts';
 import { db } from '../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../db/table/access-tokens.ts';
@@ -13,43 +17,14 @@ import {
 	removeUser,
 	toPublicUser,
 	updateUser,
-	type UserListFilter,
-	type UserListOrder,
-	type UserListSort,
 	type UserUpdateable
 } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { conflict, illegalArgument, notFound } from '../../utils/api-error.ts';
-import { isUniqueViolation } from '../../utils/db-error.ts';
-import { generateStrongPassword, hashPassword } from '../../utils/password.ts';
-import { checkProfileNameAvailable } from '../../utils/profile-name.ts';
-import { offlinePlayerUUID } from '../../utils/uuid.ts';
-
-interface AdminUserParams {
-	email: string;
-}
-
-interface AdminCreateUserBody {
-	email: string;
-	profileName?: string;
-}
-
-interface AdminUsersQuery {
-	page?: number;
-	pageSize?: number;
-	sort?: UserListSort;
-	order?: UserListOrder;
-	query?: string;
-	filter?: UserListFilter;
-}
-
-interface AdminUpdateUserBody {
-	profileName?: string;
-	password?: string;
-	isAdmin?: boolean;
-	suspended?: boolean;
-	dismissDeletionRequest?: boolean;
-}
+import { conflict, illegalArgument, notFound } from '../../utils/errors/api-error.ts';
+import { isUniqueViolation } from '../../utils/errors/db-error.ts';
+import { generateStrongPassword, hashPassword } from '../../utils/auth/password.ts';
+import { checkProfileNameAvailable } from '../../utils/minecraft/profile-name.ts';
+import { offlinePlayerUUID } from '../../utils/minecraft/uuid.ts';
 
 function readEmailParam(value: string) {
 	try {

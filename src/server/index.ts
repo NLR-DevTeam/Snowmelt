@@ -4,13 +4,13 @@ import fastifyMultipart from '@fastify/multipart';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { configDotenv } from 'dotenv';
-import fastify from 'fastify';
+import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
 import { validateConfig } from './config/validator.ts';
 import { repoRoot } from './paths.ts';
 import type { ApiHandler } from './types.ts';
-import { illegalArgument, internalError } from './utils/api-error.ts';
+import { illegalArgument, internalError } from './utils/errors/api-error.ts';
 
 interface FastifyModuleWithVerifier {
 	handlers: ApiHandler[];
@@ -42,7 +42,7 @@ const { getConfBoolean, getConfFileSize, getConfNumber, getConfString } = await 
 const { loadData } = await import('./data.ts');
 const { db } = await import('./db/connection.ts');
 const { hasAdmin } = await import('./db/table/users.ts');
-const { resolveAuthUser } = await import('./utils/auth.ts');
+const { resolveAuthUser } = await import('./utils/auth/auth.ts');
 
 await loadData();
 

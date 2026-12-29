@@ -1,4 +1,4 @@
-import { getConfString } from '../config/getter.ts';
+import { getConfString } from '../../config/getter.ts';
 
 export function getRegistrationEmailSuffixes(): string[] {
 	return getConfString('SELF_REGISTRATION_EMAIL_SUFFIXES')

@@ -1,4 +1,13 @@
-import { accessEntryBodySchema, accessStateBodySchema } from '../../api-schema.ts';
+import {
+	accessEntryBodySchema,
+	accessEntryParamsSchema,
+	accessListParamsSchema,
+	accessStateBodySchema,
+	type AccessEntryBody,
+	type AccessEntryParams,
+	type AccessListParams,
+	type AccessStateBody
+} from '../../api-schema.ts';
 import { db } from '../../db/connection.ts';
 import {
 	addPlayerAccessEntry,
@@ -11,27 +20,10 @@ import {
 } from '../../db/table/player-access.ts';
 import { queryUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { conflict, illegalArgument, notFound } from '../../utils/api-error.ts';
-import { isUniqueViolation } from '../../utils/db-error.ts';
-import { queryNameByUUID, queryPremiumProfile } from '../../utils/mojang-api.ts';
-import { toSignedUUID } from '../../utils/uuid.ts';
-
-interface AccessListParams {
-	type: string;
-}
-
-interface AccessEntryParams extends AccessListParams {
-	id: string;
-}
-
-interface AccessStateBody {
-	enabled: boolean;
-}
-
-interface AccessEntryBody {
-	playerType: string;
-	identifier: string;
-}
+import { conflict, illegalArgument, notFound } from '../../utils/errors/api-error.ts';
+import { isUniqueViolation } from '../../utils/errors/db-error.ts';
+import { queryNameByUUID, queryPremiumProfile } from '../../utils/minecraft/mojang-api.ts';
+import { toSignedUUID } from '../../utils/minecraft/uuid.ts';
 
 function parseListType(value: string): AccessListType | null {
 	return value === 'whitelist' || value === 'blacklist' ? value : null;
@@ -116,6 +108,7 @@ export default {
 			'/admin/access-list/:type',
 			{
 				schema: {
+					params: accessListParamsSchema,
 					body: accessStateBodySchema
 				}
 			},
@@ -134,6 +127,7 @@ export default {
 			'/admin/access-list/:type/entries',
 			{
 				schema: {
+					params: accessListParamsSchema,
 					body: accessEntryBodySchema
 				}
 			},
@@ -143,10 +137,12 @@ export default {
 					return illegalArgument('名单类型无效', res);
 				}
 
-				const playerType = req.body.playerType.trim() as AccessPlayerType;
-				if (playerType !== 'mojang' && playerType !== 'snowmelt') {
+				const playerTypeInput = req.body.playerType.trim();
+				if (playerTypeInput !== 'mojang' && playerTypeInput !== 'snowmelt') {
 					return illegalArgument('玩家类型无效', res);
 				}
+
+				const playerType: AccessPlayerType = playerTypeInput;
 
 				let identifier: string;
 				let playerName: string | null = null;
@@ -204,18 +200,26 @@ export default {
 			}
 		);
 
-		app.delete<{ Params: AccessEntryParams }>('/admin/access-list/:type/entries/:id', async (req, res) => {
-			const listType = parseListType(req.params.type);
-			if (!listType) {
-				return illegalArgument('名单类型无效', res);
-			}
+		app.delete<{ Params: AccessEntryParams }>(
+			'/admin/access-list/:type/entries/:id',
+			{
+				schema: {
+					params: accessEntryParamsSchema
+				}
+			},
+			async (req, res) => {
+				const listType = parseListType(req.params.type);
+				if (!listType) {
+					return illegalArgument('名单类型无效', res);
+				}
 
-			const removed = await removePlayerAccessEntry(db, listType, req.params.id);
-			if (!removed) {
-				return notFound('名单条目不存在', res);
-			}
+				const removed = await removePlayerAccessEntry(db, listType, req.params.id);
+				if (!removed) {
+					return notFound('名单条目不存在', res);
+				}
 
-			res.code(204).send();
-		});
+				res.code(204).send();
+			}
+		);
 	}
 } satisfies ApiHandler;

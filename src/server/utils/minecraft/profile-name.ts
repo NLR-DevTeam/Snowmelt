@@ -1,6 +1,6 @@
-import { getConfBoolean } from '../config/getter.ts';
-import { db } from '../db/connection.ts';
-import { queryUser } from '../db/table/users.ts';
+import { getConfBoolean } from '../../config/getter.ts';
+import { db } from '../../db/connection.ts';
+import { queryUser } from '../../db/table/users.ts';
 import { queryPremiumUUIDStrict } from './mojang-api.ts';
 
 export const PLAYER_NAME_PATTERN = /^[A-Za-z0-9_]{3,16}$/;

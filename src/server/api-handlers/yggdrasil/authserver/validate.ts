@@ -1,18 +1,13 @@
-import { validateBodySchema } from '../../../api-schema.ts';
+import { validateBodySchema, type ValidateBody } from '../../../api-schema.ts';
 import { db } from '../../../db/connection.ts';
 import { queryToken } from '../../../db/table/access-tokens.ts';
 import { queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { invalidToken } from '../../../utils/api-error.ts';
-
-interface ValidateBody {
-	accessToken: string;
-	clientToken?: string;
-}
+import { invalidToken } from '../../../utils/errors/api-error.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.post(
+		app.post<{ Body: ValidateBody }>(
 			'/yggdrasil/authserver/validate',
 			{
 				schema: {
@@ -20,7 +15,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const body = req.body as ValidateBody;
+				const body = req.body;
 				const targetToken = await queryToken(db, body.accessToken);
 				if (!targetToken || (body.clientToken && body.clientToken != targetToken.clientToken)) {
 					return invalidToken(res);

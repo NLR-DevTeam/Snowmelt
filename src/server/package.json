@@ -5,13 +5,16 @@
     "type": "module",
     "scripts": {
         "start": "node index.ts",
-        "dev": "nodemon --watch . -e ts --exec \"node index.ts\""
+        "dev": "nodemon --watch . -e ts --exec \"node index.ts\"",
+        "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "devDependencies": {
         "@types/node": "^26.4.0",
         "@types/nodemailer": "^8.0.1",
         "@types/pg": "^8.23.1",
-        "nodemon": "^3.1.14"
+        "json-schema-to-ts": "^3.1.1",
+        "nodemon": "^3.1.14",
+        "typescript": "5.9.3"
     },
     "dependencies": {
         "@fastify/cookie": "^11.1.2",
@@ -23,7 +26,6 @@
         "dotenv": "^17.4.2",
         "fastify": "^5.12.1",
         "filesize-parser": "^1.5.2",
-        "fluent-json-schema": "^6.0.1",
         "kysely": "^0.29.5",
         "lru-cache": "^11.5.2",
         "nodemailer": "^9.1.0",

@@ -1,11 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseEnv } from 'dotenv';
-import { validateConfig } from '../config/validator.ts';
-import { getConfBoolean, getConfString } from '../config/getter.ts';
-import { repoRoot } from '../paths.ts';
+import { validateConfig } from '../../config/validator.ts';
+import { getConfBoolean, getConfString } from '../../config/getter.ts';
+import { updateEnvFile } from '../../config/env-file.ts';
+import { repoRoot } from '../../paths.ts';
 import { getRegistrationEmailSuffixes } from './email-suffix.ts';
-import { updateEnvFile } from './env-file.ts';
 import { applyFaviconChange, getFaviconUrl } from './site-favicon.ts';
 
 export interface SiteSettingsBody {

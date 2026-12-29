@@ -1,18 +1,13 @@
-import { registerBodySchema } from '../../api-schema.ts';
+import { registerBodySchema, type RegisterBody } from '../../api-schema.ts';
 import { getConfBoolean } from '../../config/getter.ts';
 import { db } from '../../db/connection.ts';
 import { insertUser, queryUser, toPublicUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { conflict, forbidden, illegalArgument } from '../../utils/api-error.ts';
-import { setAuthCookie } from '../../utils/auth.ts';
-import { isUniqueViolation } from '../../utils/db-error.ts';
-import { getRegistrationEmailSuffixes, isEmailAllowedByRegistrationSuffixes } from '../../utils/email-suffix.ts';
-import { hashPassword } from '../../utils/password.ts';
-
-interface RegisterBody {
-	email: string;
-	password: string;
-}
+import { conflict, forbidden, illegalArgument } from '../../utils/errors/api-error.ts';
+import { setAuthCookie } from '../../utils/auth/auth.ts';
+import { isUniqueViolation } from '../../utils/errors/db-error.ts';
+import { getRegistrationEmailSuffixes, isEmailAllowedByRegistrationSuffixes } from '../../utils/site/email-suffix.ts';
+import { hashPassword } from '../../utils/auth/password.ts';
 
 export default {
 	fastifyRegistrar: app => {

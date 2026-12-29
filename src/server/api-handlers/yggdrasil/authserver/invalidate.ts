@@ -1,15 +1,11 @@
-import { invalidateBodySchema } from '../../../api-schema.ts';
+import { invalidateBodySchema, type InvalidateBody } from '../../../api-schema.ts';
 import { db } from '../../../db/connection.ts';
 import { queryToken, revokeToken } from '../../../db/table/access-tokens.ts';
 import { type ApiHandler } from '../../../types.ts';
 
-interface InvalidateBody {
-	accessToken: string;
-}
-
 export default {
 	fastifyRegistrar: app => {
-		app.post(
+		app.post<{ Body: InvalidateBody }>(
 			'/yggdrasil/authserver/invalidate',
 			{
 				schema: {
@@ -17,7 +13,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const body = req.body as InvalidateBody;
+				const body = req.body;
 				const targetToken = await queryToken(db, body.accessToken);
 				if (targetToken) {
 					await revokeToken(db, targetToken.token);

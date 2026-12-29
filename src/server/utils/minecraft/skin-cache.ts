@@ -2,8 +2,8 @@ import { LRUCache } from 'lru-cache';
 import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getConfBoolean, getConfNumber } from '../config/getter.ts';
-import { dataDir } from '../data.ts';
+import { getConfBoolean, getConfNumber } from '../../config/getter.ts';
+import { dataDir } from '../../data.ts';
 import { generateSkinSignature } from './skin-signature-generator.ts';
 
 const memoryCache = new LRUCache<string, any>({

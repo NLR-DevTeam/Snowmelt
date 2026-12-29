@@ -1,6 +1,6 @@
 import { sign } from 'node:crypto';
-import { getConfBoolean, getConfString } from '../config/getter.ts';
-import { signaturePriKey } from '../data.ts';
+import { getConfBoolean, getConfString } from '../../config/getter.ts';
+import { signaturePriKey } from '../../data.ts';
 
 function bufferToDataUrl(mimeType: string, buffer: Buffer) {
 	return `data:${mimeType};base64,${buffer.toString('base64')}`;

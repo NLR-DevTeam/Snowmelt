@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { dataDir } from '../data.ts';
+import { dataDir } from '../../data.ts';
 
 const FAVICON_FILENAME = 'favicon.ico';
 const LEGACY_PNG_FILENAME = 'favicon.png';

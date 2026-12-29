@@ -2,30 +2,25 @@ import {
 	changePasswordBodySchema,
 	deletionRequestBodySchema,
 	forceChangePasswordBodySchema,
-	updateProfileNameBodySchema
+	updateProfileNameBodySchema,
+	type ChangePasswordBody,
+	type DeletionRequestBody,
+	type ForceChangePasswordBody,
+	type ProfileNameBody
 } from '../../api-schema.ts';
 import { getConfBoolean, getConfDuration } from '../../config/getter.ts';
 import { db } from '../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../db/table/access-tokens.ts';
 import { toPublicUser, updateUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { conflict, forbidden, illegalArgument } from '../../utils/api-error.ts';
-import { setAuthCookie } from '../../utils/auth.ts';
-import { isUniqueViolation } from '../../utils/db-error.ts';
-import { hashPassword, verifyPassword } from '../../utils/password.ts';
-import { checkProfileNameAvailable } from '../../utils/profile-name.ts';
-import { createCache } from '../../utils/skin-cache.ts';
-import { toValidatedSkin } from '../../utils/skin-validator.ts';
-import { offlinePlayerUUID } from '../../utils/uuid.ts';
-
-interface ProfileNameBody {
-	name: string;
-}
-
-interface PasswordBody {
-	currentPassword: string;
-	newPassword: string;
-}
+import { conflict, forbidden, illegalArgument } from '../../utils/errors/api-error.ts';
+import { setAuthCookie } from '../../utils/auth/auth.ts';
+import { isUniqueViolation } from '../../utils/errors/db-error.ts';
+import { hashPassword, verifyPassword } from '../../utils/auth/password.ts';
+import { checkProfileNameAvailable } from '../../utils/minecraft/profile-name.ts';
+import { createCache } from '../../utils/minecraft/skin-cache.ts';
+import { toValidatedSkin } from '../../utils/minecraft/skin-validator.ts';
+import { offlinePlayerUUID } from '../../utils/minecraft/uuid.ts';
 
 function formatRemaining(ms: number) {
 	const totalHours = Math.max(1, Math.ceil(ms / (60 * 60 * 1000)));
@@ -133,7 +128,7 @@ export default {
 			}
 		);
 
-		app.put<{ Body: { newPassword: string } }>(
+		app.put<{ Body: ForceChangePasswordBody }>(
 			'/user/password/forced',
 			{
 				schema: {
@@ -167,7 +162,7 @@ export default {
 			}
 		);
 
-		app.put<{ Body: PasswordBody }>(
+		app.put<{ Body: ChangePasswordBody }>(
 			'/user/password',
 			{
 				schema: {
@@ -261,7 +256,7 @@ export default {
 			return toPublicUser(updated);
 		});
 
-		app.post<{ Body: { password: string } }>(
+		app.post<{ Body: DeletionRequestBody }>(
 			'/user/deletion-request',
 			{
 				schema: {

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { getConfBoolean, getConfNumber, getConfString } from '../config/getter.ts';
+import { getConfBoolean, getConfNumber, getConfString } from '../../config/getter.ts';
 
 export async function sendPasswordResetCodeEmail(to: string, code: string) {
 	const port = getConfNumber('SMTP_PORT');

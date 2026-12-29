@@ -2,9 +2,9 @@ import { LRUCache } from 'lru-cache/raw';
 import { createPublicKey, sign } from 'node:crypto';
 import { signaturePriKey } from '../../../data.ts';
 import type { ApiHandler } from '../../../types.ts';
-import { illegalArgument, unauthorized } from '../../../utils/api-error.ts';
-import { authorize } from '../../../utils/bearer-token-validator.ts';
-import { generateRsaKeyPair } from '../../../utils/key-generator.ts';
+import { illegalArgument, unauthorized } from '../../../utils/errors/api-error.ts';
+import { authorize } from '../../../utils/auth/bearer-token-validator.ts';
+import { generateRsaKeyPair } from '../../../utils/minecraft/key-generator.ts';
 
 interface PlayerCertificate {
 	keyPair: {

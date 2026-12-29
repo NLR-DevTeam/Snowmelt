@@ -1,193 +1,428 @@
-import { S } from 'fluent-json-schema';
+import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 
 // yggdrasil/authserver
-export const authenticateBodySchema = S.object()
-	.prop('username', S.string().format('email').required())
-	.prop('password', S.string().required())
-	.prop('clientToken', S.string())
-	.prop('requestUser', S.boolean())
-	.prop('agent', S.object().prop('name', S.string()).prop('version', S.integer()));
+export const authenticateBodySchema = {
+	type: 'object',
+	properties: {
+		username: { type: 'string', format: 'email' },
+		password: { type: 'string' },
+		clientToken: { type: 'string' },
+		requestUser: { type: 'boolean' },
+		agent: {
+			type: 'object',
+			properties: {
+				name: { type: 'string' },
+				version: { type: 'integer' }
+			}
+		}
+	},
+	required: ['username', 'password']
+} as const satisfies JSONSchema;
 
-export const refreshBodySchema = S.object()
-	.prop('accessToken', S.string().required())
-	.prop('clientToken', S.string())
-	.prop('requestUser', S.boolean())
-	.prop(
-		'selectedProfile',
-		S.object()
-			.prop('id', S.string().required())
-			.prop('name', S.string().required())
-			.prop(
-				'properties',
-				S.array().items(
-					S.object()
-						.prop('name', S.string().required())
-						.prop('value', S.string().required())
-						.prop('signature', S.string())
-				)
-			)
-	);
+export type AuthenticateBody = FromSchema<typeof authenticateBodySchema>;
 
-export const validateBodySchema = S.object().prop('accessToken', S.string().required()).prop('clientToken', S.string());
+export const refreshBodySchema = {
+	type: 'object',
+	properties: {
+		accessToken: { type: 'string' },
+		clientToken: { type: 'string' },
+		requestUser: { type: 'boolean' },
+		selectedProfile: {
+			type: 'object',
+			properties: {
+				id: { type: 'string' },
+				name: { type: 'string' },
+				properties: {
+					type: 'array',
+					items: {
+						type: 'object',
+						properties: {
+							name: { type: 'string' },
+							value: { type: 'string' },
+							signature: { type: 'string' }
+						},
+						required: ['name', 'value']
+					}
+				}
+			},
+			required: ['id', 'name']
+		}
+	},
+	required: ['accessToken']
+} as const satisfies JSONSchema;
 
-export const invalidateBodySchema = S.object()
-	.prop('accessToken', S.string().required())
-	.prop('clientToken', S.string()); // clientToken is completely useless, but is kept as referenced in doc
+export type RefreshBody = FromSchema<typeof refreshBodySchema>;
 
-export const signoutBodySchema = S.object()
-	.prop('username', S.string().format('email').required())
-	.prop('password', S.string().required());
+export const validateBodySchema = {
+	type: 'object',
+	properties: {
+		accessToken: { type: 'string' },
+		clientToken: { type: 'string' }
+	},
+	required: ['accessToken']
+} as const satisfies JSONSchema;
+
+export type ValidateBody = FromSchema<typeof validateBodySchema>;
+
+export const invalidateBodySchema = {
+	type: 'object',
+	properties: {
+		accessToken: { type: 'string' },
+		clientToken: { type: 'string' }
+	},
+	required: ['accessToken']
+} as const satisfies JSONSchema;
+
+export type InvalidateBody = FromSchema<typeof invalidateBodySchema>;
+
+export const signoutBodySchema = {
+	type: 'object',
+	properties: {
+		username: { type: 'string', format: 'email' },
+		password: { type: 'string' }
+	},
+	required: ['username', 'password']
+} as const satisfies JSONSchema;
+
+export type SignoutBody = FromSchema<typeof signoutBodySchema>;
 
 // yggdrasil/sessionserver
-export const joinBodySchema = S.object()
-	.prop('accessToken', S.string().required())
-	.prop(
-		'selectedProfile',
-		S.string()
-			.pattern(/^[0-9a-f]{32}$/g)
-			.required()
-	)
-	.prop('serverId', S.string().required());
+export const joinBodySchema = {
+	type: 'object',
+	properties: {
+		accessToken: { type: 'string' },
+		selectedProfile: { type: 'string', pattern: '^[0-9a-f]{32}$' },
+		serverId: { type: 'string' }
+	},
+	required: ['accessToken', 'selectedProfile', 'serverId']
+} as const satisfies JSONSchema;
 
-export const hasJoinedQuerySchema = S.object()
-	.prop('username', S.string().required())
-	.prop('serverId', S.string().required())
-	.prop('ip', S.string()); // same
+export type JoinBody = FromSchema<typeof joinBodySchema>;
 
-export const singleProfileParamsSchema = S.object().prop(
-	'uuid',
-	S.string()
-		.pattern(/^[0-9a-f]{32}$/g)
-		.required()
-);
+export const hasJoinedQuerySchema = {
+	type: 'object',
+	properties: {
+		username: { type: 'string' },
+		serverId: { type: 'string' },
+		ip: { type: 'string' }
+	},
+	required: ['username', 'serverId']
+} as const satisfies JSONSchema;
+
+export type HasJoinedQuery = FromSchema<typeof hasJoinedQuerySchema>;
+
+export const singleProfileParamsSchema = {
+	type: 'object',
+	properties: {
+		uuid: { type: 'string', pattern: '^[0-9a-f]{32}$' }
+	},
+	required: ['uuid']
+} as const satisfies JSONSchema;
+
+export type SingleProfileParams = FromSchema<typeof singleProfileParamsSchema>;
 
 // yggdrasil/api
-export const skinParamsSchema = S.object().prop(
-	'sha',
-	S.string()
-		.pattern(/^[a-f0-9]{64}$/g)
-		.required()
-);
+export const skinParamsSchema = {
+	type: 'object',
+	properties: {
+		sha: { type: 'string', pattern: '^[a-f0-9]{64}$' }
+	},
+	required: ['sha']
+} as const satisfies JSONSchema;
 
-export const profilesBodySchema = S.array().items(S.string().minLength(1)).minItems(1).maxItems(10);
+export type SkinParams = FromSchema<typeof skinParamsSchema>;
 
-export const userProfileParamsSchema = S.object().prop(
-	'uuid',
-	S.string()
-		.pattern(/^[0-9a-f]{32}$/g)
-		.required()
-);
+export const profilesBodySchema = {
+	type: 'array',
+	items: { type: 'string', minLength: 1 },
+	minItems: 1,
+	maxItems: 10
+} as const satisfies JSONSchema;
+
+export type ProfilesBody = FromSchema<typeof profilesBodySchema>;
+
+export const userProfileParamsSchema = {
+	type: 'object',
+	properties: {
+		uuid: { type: 'string', pattern: '^[0-9a-f]{32}$' }
+	},
+	required: ['uuid']
+} as const satisfies JSONSchema;
+
+export type UserProfileParams = FromSchema<typeof userProfileParamsSchema>;
 
 // site account APIs
-export const setupBodySchema = S.object()
-	.prop('email', S.string().format('email').maxLength(255).required())
-	.prop('password', S.string().minLength(1).required())
-	.prop('appName', S.string().minLength(1).maxLength(100).required())
-	.prop('appUrl', S.string().minLength(1).maxLength(500).required())
-	.prop('faviconDataUrl', S.string().maxLength(2_000_000))
-	.prop('removeFavicon', S.boolean())
-	.prop('selfRegistrationAllowed', S.boolean().required())
-	.prop('selfRegistrationEmailSuffixes', S.string().maxLength(1000).required())
-	.prop('smtpHost', S.string().minLength(1).maxLength(255).required())
-	.prop('smtpPort', S.string().pattern(/^\d{1,5}$/).required())
-	.prop('smtpTls', S.boolean().required())
-	.prop('smtpUsername', S.string().maxLength(500).required())
-	.prop('smtpPassword', S.string().maxLength(500).required())
-	.prop('emailFromName', S.string().minLength(1).maxLength(255).required())
-	.prop('emailFromEmail', S.string().format('email').maxLength(255).required())
-	.prop('mojangFallbackEnabled', S.boolean().required())
-	.prop('mojangFallbackCopyUuid', S.boolean().required())
-	.prop('mojangFallbackRememberUuid', S.boolean().required())
-	.prop('mineskinApiKey', S.string().maxLength(500).required())
-	.prop('pgHost', S.string().minLength(1).maxLength(255).required())
-	.prop('pgPort', S.string().pattern(/^\d{1,5}$/).required())
-	.prop('pgUsername', S.string().minLength(1).maxLength(255).required())
-	.prop('pgPassword', S.string().maxLength(500).required())
-	.prop('pgDatabase', S.string().minLength(1).maxLength(255).required());
+const siteCoreProperties = {
+	appName: { type: 'string', minLength: 1, maxLength: 100 },
+	appUrl: { type: 'string', minLength: 1, maxLength: 500 },
+	faviconDataUrl: { type: 'string', maxLength: 2_000_000 },
+	removeFavicon: { type: 'boolean' },
+	selfRegistrationAllowed: { type: 'boolean' },
+	selfRegistrationEmailSuffixes: { type: 'string', maxLength: 1000 },
+	smtpHost: { type: 'string', minLength: 1, maxLength: 255 },
+	smtpPort: { type: 'string', pattern: '^\\d{1,5}$' },
+	smtpTls: { type: 'boolean' },
+	smtpUsername: { type: 'string', maxLength: 500 },
+	smtpPassword: { type: 'string', maxLength: 500 },
+	emailFromName: { type: 'string', minLength: 1, maxLength: 255 },
+	emailFromEmail: { type: 'string', format: 'email', maxLength: 255 },
+	mojangFallbackEnabled: { type: 'boolean' },
+	mojangFallbackCopyUuid: { type: 'boolean' },
+	mojangFallbackRememberUuid: { type: 'boolean' },
+	mineskinApiKey: { type: 'string', maxLength: 500 }
+} as const satisfies Record<string, JSONSchema>;
 
-export const loginBodySchema = S.object()
-	.prop('email', S.string().format('email').maxLength(255).required())
-	.prop('password', S.string().minLength(1).required());
+const siteCoreRequired = [
+	'appName',
+	'appUrl',
+	'selfRegistrationAllowed',
+	'selfRegistrationEmailSuffixes',
+	'smtpHost',
+	'smtpPort',
+	'smtpTls',
+	'smtpUsername',
+	'smtpPassword',
+	'emailFromName',
+	'emailFromEmail',
+	'mojangFallbackEnabled',
+	'mojangFallbackCopyUuid',
+	'mojangFallbackRememberUuid',
+	'mineskinApiKey'
+] as const;
 
-export const forgotPasswordBodySchema = S.object().prop(
-	'email',
-	S.string().format('email').maxLength(255).required()
-);
+export const setupBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		password: { type: 'string', minLength: 1 },
+		...siteCoreProperties,
+		pgHost: { type: 'string', minLength: 1, maxLength: 255 },
+		pgPort: { type: 'string', pattern: '^\\d{1,5}$' },
+		pgUsername: { type: 'string', minLength: 1, maxLength: 255 },
+		pgPassword: { type: 'string', maxLength: 500 },
+		pgDatabase: { type: 'string', minLength: 1, maxLength: 255 }
+	},
+	required: [
+		'email',
+		'password',
+		...siteCoreRequired,
+		'pgHost',
+		'pgPort',
+		'pgUsername',
+		'pgPassword',
+		'pgDatabase'
+	]
+} as const satisfies JSONSchema;
 
-export const resetPasswordBodySchema = S.object()
-	.prop('email', S.string().format('email').maxLength(255).required())
-	.prop('code', S.string().minLength(1).maxLength(8).required())
-	.prop('newPassword', S.string().minLength(1).required());
+export type SetupBody = FromSchema<typeof setupBodySchema>;
 
-export const registerBodySchema = S.object()
-	.prop('email', S.string().format('email').maxLength(255).required())
-	.prop('password', S.string().minLength(1).required());
+export const loginBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		password: { type: 'string', minLength: 1 }
+	},
+	required: ['email', 'password']
+} as const satisfies JSONSchema;
 
-export const updateProfileNameBodySchema = S.object().prop(
-	'name',
-	S.string()
-		.pattern(/^[A-Za-z0-9_]{3,16}$/)
-		.required()
-);
+export type LoginBody = FromSchema<typeof loginBodySchema>;
 
-export const changePasswordBodySchema = S.object()
-	.prop('currentPassword', S.string().required())
-	.prop('newPassword', S.string().minLength(1).required());
+export const forgotPasswordBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 }
+	},
+	required: ['email']
+} as const satisfies JSONSchema;
 
-export const forceChangePasswordBodySchema = S.object()
-	.prop('newPassword', S.string().minLength(1).required());
+export type ForgotPasswordBody = FromSchema<typeof forgotPasswordBodySchema>;
 
-export const deletionRequestBodySchema = S.object()
-	.prop('password', S.string().minLength(1).required());
+export const resetPasswordBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		code: { type: 'string', minLength: 1, maxLength: 8 },
+		newPassword: { type: 'string', minLength: 1 }
+	},
+	required: ['email', 'code', 'newPassword']
+} as const satisfies JSONSchema;
 
-export const adminUsersQuerySchema = S.object()
-	.prop('page', S.integer().minimum(1).default(1))
-	.prop('pageSize', S.integer().minimum(1).maximum(100).default(20))
-	.prop('sort', S.string().enum(['uid', 'player', 'uuid', 'status', 'created']).default('uid'))
-	.prop('order', S.string().enum(['asc', 'desc']).default('desc'))
-	.prop('query', S.string().maxLength(255))
-	.prop('filter', S.string().enum(['all', 'deletion', 'admin', 'suspended', 'normal']).default('all'));
+export type ResetPasswordBody = FromSchema<typeof resetPasswordBodySchema>;
 
-export const adminUserParamsSchema = S.object().prop('email', S.string().minLength(1).maxLength(255).required());
+export const registerBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		password: { type: 'string', minLength: 1 }
+	},
+	required: ['email', 'password']
+} as const satisfies JSONSchema;
 
-export const adminCreateUserBodySchema = S.object()
-	.prop('email', S.string().format('email').maxLength(255).required())
-	.prop('profileName', S.string().maxLength(16));
+export type RegisterBody = FromSchema<typeof registerBodySchema>;
 
-export const adminUpdateUserBodySchema = S.object()
-	.prop('profileName', S.string().maxLength(16))
-	.prop('password', S.string().minLength(1))
-	.prop('isAdmin', S.boolean())
-	.prop('suspended', S.boolean())
-	.prop('dismissDeletionRequest', S.boolean());
+export const updateProfileNameBodySchema = {
+	type: 'object',
+	properties: {
+		name: { type: 'string', pattern: '^[A-Za-z0-9_]{3,16}$' }
+	},
+	required: ['name']
+} as const satisfies JSONSchema;
 
-export const adminSettingsBodySchema = S.object()
-	.prop('appName', S.string().minLength(1).maxLength(100).required())
-	.prop('appUrl', S.string().minLength(1).maxLength(500).required())
-	.prop('faviconDataUrl', S.string().maxLength(2_000_000))
-	.prop('removeFavicon', S.boolean())
-	.prop('selfRegistrationAllowed', S.boolean().required())
-	.prop('selfRegistrationEmailSuffixes', S.string().maxLength(1000).required())
-	.prop('smtpHost', S.string().minLength(1).maxLength(255).required())
-	.prop('smtpPort', S.string().pattern(/^\d{1,5}$/).required())
-	.prop('smtpTls', S.boolean().required())
-	.prop('smtpUsername', S.string().maxLength(500).required())
-	.prop('smtpPassword', S.string().maxLength(500).required())
-	.prop('emailFromName', S.string().minLength(1).maxLength(255).required())
-	.prop('emailFromEmail', S.string().format('email').maxLength(255).required())
-	.prop('mojangFallbackEnabled', S.boolean().required())
-	.prop('mojangFallbackCopyUuid', S.boolean().required())
-	.prop('mojangFallbackRememberUuid', S.boolean().required())
-	.prop('mineskinApiKey', S.string().maxLength(500).required())
-	.prop('trustProxy', S.boolean().required())
-	.prop('selfSkinChangeAllowed', S.boolean().required())
-	.prop('selfNameChangeAllowed', S.boolean().required())
-	.prop('selfNameChangeInterval', S.string().minLength(1).maxLength(100).required())
-	.prop('selfNameChangeAllowDuplicate', S.boolean().required())
-	.prop('selfDataDeletionRequestAllowed', S.boolean().required());
+export type ProfileNameBody = FromSchema<typeof updateProfileNameBodySchema>;
 
-export const accessStateBodySchema = S.object().prop('enabled', S.boolean().required());
+export const changePasswordBodySchema = {
+	type: 'object',
+	properties: {
+		currentPassword: { type: 'string' },
+		newPassword: { type: 'string', minLength: 1 }
+	},
+	required: ['currentPassword', 'newPassword']
+} as const satisfies JSONSchema;
 
-export const accessEntryBodySchema = S.object()
-	.prop('playerType', S.string().minLength(1).maxLength(16).required())
-	.prop('identifier', S.string().minLength(1).maxLength(255).required());
+export type ChangePasswordBody = FromSchema<typeof changePasswordBodySchema>;
+
+export const forceChangePasswordBodySchema = {
+	type: 'object',
+	properties: {
+		newPassword: { type: 'string', minLength: 1 }
+	},
+	required: ['newPassword']
+} as const satisfies JSONSchema;
+
+export type ForceChangePasswordBody = FromSchema<typeof forceChangePasswordBodySchema>;
+
+export const deletionRequestBodySchema = {
+	type: 'object',
+	properties: {
+		password: { type: 'string', minLength: 1 }
+	},
+	required: ['password']
+} as const satisfies JSONSchema;
+
+export type DeletionRequestBody = FromSchema<typeof deletionRequestBodySchema>;
+
+export const adminUsersQuerySchema = {
+	type: 'object',
+	properties: {
+		page: { type: 'integer', minimum: 1, default: 1 },
+		pageSize: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
+		sort: {
+			type: 'string',
+			enum: ['uid', 'player', 'uuid', 'status', 'created'],
+			default: 'uid'
+		},
+		order: {
+			type: 'string',
+			enum: ['asc', 'desc'],
+			default: 'desc'
+		},
+		query: { type: 'string', maxLength: 255 },
+		filter: {
+			type: 'string',
+			enum: ['all', 'deletion', 'admin', 'suspended', 'normal'],
+			default: 'all'
+		}
+	}
+} as const satisfies JSONSchema;
+
+export type AdminUsersQuery = FromSchema<typeof adminUsersQuerySchema>;
+
+export const adminUserParamsSchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', minLength: 1, maxLength: 255 }
+	},
+	required: ['email']
+} as const satisfies JSONSchema;
+
+export type AdminUserParams = FromSchema<typeof adminUserParamsSchema>;
+
+export const adminCreateUserBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		profileName: { type: 'string', maxLength: 16 }
+	},
+	required: ['email']
+} as const satisfies JSONSchema;
+
+export type AdminCreateUserBody = FromSchema<typeof adminCreateUserBodySchema>;
+
+export const adminUpdateUserBodySchema = {
+	type: 'object',
+	properties: {
+		profileName: { type: 'string', maxLength: 16 },
+		password: { type: 'string', minLength: 1 },
+		isAdmin: { type: 'boolean' },
+		suspended: { type: 'boolean' },
+		dismissDeletionRequest: { type: 'boolean' }
+	}
+} as const satisfies JSONSchema;
+
+export type AdminUpdateUserBody = FromSchema<typeof adminUpdateUserBodySchema>;
+
+export const adminSettingsBodySchema = {
+	type: 'object',
+	properties: {
+		...siteCoreProperties,
+		trustProxy: { type: 'boolean' },
+		selfSkinChangeAllowed: { type: 'boolean' },
+		selfNameChangeAllowed: { type: 'boolean' },
+		selfNameChangeInterval: { type: 'string', minLength: 1, maxLength: 100 },
+		selfNameChangeAllowDuplicate: { type: 'boolean' },
+		selfDataDeletionRequestAllowed: { type: 'boolean' }
+	},
+	required: [
+		...siteCoreRequired,
+		'trustProxy',
+		'selfSkinChangeAllowed',
+		'selfNameChangeAllowed',
+		'selfNameChangeInterval',
+		'selfNameChangeAllowDuplicate',
+		'selfDataDeletionRequestAllowed'
+	]
+} as const satisfies JSONSchema;
+
+export type AdminSettingsBody = FromSchema<typeof adminSettingsBodySchema>;
+
+export const accessListParamsSchema = {
+	type: 'object',
+	properties: {
+		type: { type: 'string' }
+	},
+	required: ['type']
+} as const satisfies JSONSchema;
+
+export type AccessListParams = FromSchema<typeof accessListParamsSchema>;
+
+export const accessEntryParamsSchema = {
+	type: 'object',
+	properties: {
+		type: { type: 'string' },
+		id: { type: 'string', minLength: 1 }
+	},
+	required: ['type', 'id']
+} as const satisfies JSONSchema;
+
+export type AccessEntryParams = FromSchema<typeof accessEntryParamsSchema>;
+
+export const accessStateBodySchema = {
+	type: 'object',
+	properties: {
+		enabled: { type: 'boolean' }
+	},
+	required: ['enabled']
+} as const satisfies JSONSchema;
+
+export type AccessStateBody = FromSchema<typeof accessStateBodySchema>;
+
+export const accessEntryBodySchema = {
+	type: 'object',
+	properties: {
+		playerType: { type: 'string', minLength: 1, maxLength: 16 },
+		identifier: { type: 'string', minLength: 1, maxLength: 255 }
+	},
+	required: ['playerType', 'identifier']
+} as const satisfies JSONSchema;
+
+export type AccessEntryBody = FromSchema<typeof accessEntryBodySchema>;

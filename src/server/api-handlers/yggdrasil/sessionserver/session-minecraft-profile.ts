@@ -1,18 +1,14 @@
-import { singleProfileParamsSchema } from '../../../api-schema.ts';
+import { singleProfileParamsSchema, type SingleProfileParams } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
 import { db } from '../../../db/connection.ts';
 import { getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
-import { queryFullProfile } from '../../../utils/mojang-api.ts';
-import { toSignedUUID } from '../../../utils/uuid.ts';
-
-interface SingleProfileParams {
-	uuid: string;
-}
+import { queryFullProfile } from '../../../utils/minecraft/mojang-api.ts';
+import { toSignedUUID } from '../../../utils/minecraft/uuid.ts';
 
 export default {
 	fastifyRegistrar: app => {
-		app.get(
+		app.get<{ Params: SingleProfileParams }>(
 			'/yggdrasil/sessionserver/session/minecraft/profile/:uuid',
 			{
 				schema: {
@@ -20,7 +16,7 @@ export default {
 				}
 			},
 			async (req, res) => {
-				const { uuid } = req.params as SingleProfileParams;
+				const { uuid } = req.params;
 				const user = await queryUser(db, { profile_uuid: toSignedUUID(uuid) });
 				if (!user) {
 					if (!getConfBoolean('MOJANG_FALLBACK_ENABLED')) {

@@ -1,7 +1,7 @@
 import { type Generated, type Insertable, type Kysely, type Selectable, sql } from 'kysely';
 import { LRUCache } from 'lru-cache';
 import type { GameProfile, GameProfileProperty } from '../../types.ts';
-import { readCache } from '../../utils/skin-cache.ts';
+import { readCache } from '../../utils/minecraft/skin-cache.ts';
 import { queryByColumns, type AtLeastOne, type Database, type StrictUpdateable } from '../database.ts';
 
 export interface UsersTable {
@@ -45,7 +45,7 @@ export async function queryUser(
 }
 
 export async function queryUsersByNames(db: Kysely<Database>, names: string[]) {
-	return (await db.selectFrom('users').where('profile_name', 'in', names).execute()) as User[];
+	return await db.selectFrom('users').selectAll().where('profile_name', 'in', names).execute();
 }
 
 export async function insertUser(db: Kysely<Database>, user: UserInsertable) {

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getConfString } from './config/getter.ts';
 import { repoRoot } from './paths.ts';
-import { generateRsaKeyPair } from './utils/key-generator.ts';
+import { generateRsaKeyPair } from './utils/minecraft/key-generator.ts';
 
 export let signaturePriKeyStr: string;
 export let signaturePubKeyStr: string;

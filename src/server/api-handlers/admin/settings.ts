@@ -1,14 +1,11 @@
-import { adminSettingsBodySchema } from '../../api-schema.ts';
+import { adminSettingsBodySchema, type AdminSettingsBody } from '../../api-schema.ts';
 import type { ApiHandler } from '../../types.ts';
-import { illegalArgument } from '../../utils/api-error.ts';
+import { illegalArgument } from '../../utils/errors/api-error.ts';
 import {
 	readSiteSettings,
 	reloadSiteSettings,
-	saveSiteSettings,
-	type SiteSettingsBody
-} from '../../utils/site-settings.ts';
-
-interface AdminSettingsBody extends SiteSettingsBody {}
+	saveSiteSettings
+} from '../../utils/site/site-settings.ts';
 
 export default {
 	privillege: 'admin',
