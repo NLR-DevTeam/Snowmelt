@@ -1,7 +1,7 @@
 import parseFileSize from 'filesize-parser';
 import parseDuration from 'parse-duration';
 
-export function validateConfig(target: Record<string, string>): string[] {
+export function validateConfig(target: Record<string, string | undefined>): string[] {
 	return (
 		[
 			['HOST', isNotEmpty],
@@ -18,7 +18,7 @@ export function validateConfig(target: Record<string, string>): string[] {
 			['SMTP_PASSWORD', isNotEmpty],
 			['EMAIL_FROM_NAME', isNotEmpty],
 			['EMAIL_FROM_EMAIL', isNotEmpty],
-			['JWT_SECRET', v => [isNotEmpty(v)[0] && v.length >= 32, 'is empty or shorter than 32 characters']],
+			['JWT_SECRET', v => [isNotEmpty(v)[0] && (v ?? '').trim().length >= 32, 'is empty or shorter than 32 characters']],
 			['TRUST_PROXY', anything],
 			['APP_NAME', isNotEmpty],
 			['APP_URL', isNotEmpty],
@@ -58,15 +58,15 @@ export function validateConfig(target: Record<string, string>): string[] {
 	}, [] as string[]);
 }
 
-type Validator = (value: string) => ReasonComplex;
+type Validator = (value: string | undefined) => ReasonComplex;
 type ReasonComplex = [boolean, string];
 
 function anything(): ReasonComplex {
 	return [true, 'is not anything, what the hell'];
 }
 
-function isNotEmpty(value: string): ReasonComplex {
-	return [value.trim() !== '', 'is empty'];
+function isNotEmpty(value: string | undefined): ReasonComplex {
+	return [(value ?? '').trim() !== '', 'is empty'];
 }
 
 function isOptionalHttpBaseUrl(value: string | undefined): ReasonComplex {
@@ -88,11 +88,12 @@ function isOptionalHttpBaseUrl(value: string | undefined): ReasonComplex {
 	}
 }
 
-function isNumber(value: string): ReasonComplex {
-	return [!isNaN(Number(value)), 'is not a number'];
+function isNumber(value: string | undefined): ReasonComplex {
+	const trimmed = (value ?? '').trim();
+	return [trimmed !== '' && !isNaN(Number(trimmed)), 'is not a number'];
 }
 
-function isFileSize(value: string): ReasonComplex {
+function isFileSize(value: string | undefined): ReasonComplex {
 	function tryParseFileSize(value: string) {
 		try {
 			parseFileSize(value);
@@ -102,15 +103,17 @@ function isFileSize(value: string): ReasonComplex {
 		}
 	}
 
-	return [isNotEmpty(value)[0] && tryParseFileSize(value), 'is not a valid file size'];
+	const trimmed = (value ?? '').trim();
+	return [trimmed !== '' && tryParseFileSize(trimmed), 'is not a valid file size'];
 }
 
-function isDuration(value: string): ReasonComplex {
-	return [isNotEmpty(value)[0] && parseDuration(value) != null, 'is not a valid duration'];
+function isDuration(value: string | undefined): ReasonComplex {
+	const trimmed = (value ?? '').trim();
+	return [trimmed !== '' && parseDuration(trimmed) != null, 'is not a valid duration'];
 }
 
-function isEmailSuffixList(value: string): ReasonComplex {
-	const suffixes = value
+function isEmailSuffixList(value: string | undefined): ReasonComplex {
+	const suffixes = (value ?? '')
 		.split(',')
 		.map(it => it.trim())
 		.filter(Boolean);
@@ -118,6 +121,6 @@ function isEmailSuffixList(value: string): ReasonComplex {
 	return [isValid, 'is not a valid comma-separated list of email suffixes'];
 }
 
-function _isTrue(value: string) {
-	return value && value !== '0' && value !== 'false';
+function _isTrue(value: string | undefined) {
+	return Boolean(value) && value !== '0' && value !== 'false';
 }

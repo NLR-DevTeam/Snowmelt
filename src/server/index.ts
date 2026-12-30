@@ -7,6 +7,7 @@ import { configDotenv } from 'dotenv';
 import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
+import { initializeEnvFile } from './config/initialize.ts';
 import { validateConfig } from './config/validator.ts';
 import { repoRoot } from './paths.ts';
 import type { ApiHandler } from './types.ts';
@@ -17,8 +18,22 @@ interface FastifyModuleWithVerifier {
 	verify?: (req: fastify.FastifyRequest, res: fastify.FastifyReply) => Promise<void>;
 }
 
+const envPath = path.join(repoRoot, '.env');
+try {
+	const envInit = await initializeEnvFile(envPath, path.join(repoRoot, '.env.example'));
+	if (envInit.copiedExample) {
+		console.log('Created .env from .env.example.');
+	}
+	if (envInit.generatedJwtSecret) {
+		console.log('Generated a new JWT_SECRET in .env.');
+	}
+} catch (error) {
+	console.error(`Failed to initialize .env: ${error instanceof Error ? error.message : String(error)}`);
+	process.exit(1);
+}
+
 configDotenv({
-	path: path.join(repoRoot, '.env'),
+	path: envPath,
 	quiet: true
 });
 
