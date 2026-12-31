@@ -361,6 +361,9 @@ registerForm.addEventListener('submit', async event => {
 	registerPasswordTouched = true;
 	if (!validatePasswordPresence(registerPassword, registerPasswordError, true)) {
 		firstInvalid ??= registerPassword;
+	} else if (registerPassword.value.length < 8) {
+		setTextFieldError(registerPassword, registerPasswordError, '密码至少需要 8 个字符');
+		firstInvalid ??= registerPassword;
 	}
 
 	registerConfirmTouched = true;
@@ -375,11 +378,17 @@ registerForm.addEventListener('submit', async event => {
 
 	setButtonBusy(registerSubmit, true, '正在注册…');
 	try {
-		await apiJson<User>('POST', '/api/auth/register', {
+		await apiJson<{ message: string }>('POST', '/api/auth/register', {
 			email,
 			password: registerPassword.value
 		});
-		location.assign(PAGE_URLS.account);
+		try {
+			sessionStorage.setItem('snowmelt-verify-email', email);
+		} catch {
+			// sessionStorage may be unavailable in restrictive browser modes
+		}
+
+		location.assign(PAGE_URLS.verifyEmail);
 	} catch (error) {
 		setAlert(registerAlert, 'error', errorMessage(error));
 		setButtonBusy(registerSubmit, false);

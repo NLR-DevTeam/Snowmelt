@@ -9,6 +9,7 @@ import {
 	type ProfileNameBody
 } from '../../api-schema.ts';
 import { getConfBoolean, getConfDuration } from '../../config/getter.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW, SKIN_UPLOAD_RATE_LIMIT_MAX } from '../../config/rate-limit.ts';
 import { db } from '../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../db/table/access-tokens.ts';
 import { toPublicUser, updateUser } from '../../db/table/users.ts';
@@ -19,6 +20,7 @@ import { isUniqueViolation } from '../../utils/errors/db-error.ts';
 import { hashPassword, verifyPassword } from '../../utils/auth/password.ts';
 import { checkProfileNameAvailable } from '../../utils/minecraft/profile-name.ts';
 import { createCache } from '../../utils/minecraft/skin-cache.ts';
+import { readSkinMultipart, isMultipartFileTooLarge } from '../../utils/minecraft/skin-upload.ts';
 import { toValidatedSkin } from '../../utils/minecraft/skin-validator.ts';
 import { offlinePlayerUUID } from '../../utils/minecraft/uuid.ts';
 
@@ -34,10 +36,6 @@ function formatRemaining(ms: number) {
 	return `${hours} 小时`;
 }
 
-function isFileTooLarge(error: unknown) {
-	return typeof error === 'object' && error !== null && 'code' in error && error.code === 'FST_REQ_FILE_TOO_LARGE';
-}
-
 export default {
 	privillege: 'user',
 	fastifyRegistrar: app => {
@@ -46,6 +44,12 @@ export default {
 			{
 				schema: {
 					body: updateProfileNameBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
@@ -82,6 +86,12 @@ export default {
 			{
 				schema: {
 					body: updateProfileNameBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
@@ -157,7 +167,7 @@ export default {
 					updated_at: new Date()
 				});
 				await revokeAllTokenFrom(db, user.email);
-				await setAuthCookie(res, user.email, updated.session_version);
+				await setAuthCookie(res, updated);
 				return toPublicUser(updated);
 			}
 		);
@@ -187,13 +197,23 @@ export default {
 					updated_at: new Date()
 				});
 				await revokeAllTokenFrom(db, user.email);
-				await setAuthCookie(res, user.email, updated.session_version);
+				await setAuthCookie(res, updated);
 
 				res.code(204).send();
 			}
 		);
 
-		app.put('/user/skin', async (req, res) => {
+		app.put(
+			'/user/skin',
+			{
+				config: {
+					rateLimit: {
+						max: SKIN_UPLOAD_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
+				}
+			},
+			async (req, res) => {
 			const user = req.authUser!;
 			if (!getConfBoolean('SELF_SKIN_CHANGE_ALLOWED')) {
 				return forbidden('站点当前不允许自行修改皮肤', res);
@@ -203,31 +223,23 @@ export default {
 				return illegalArgument('请使用 multipart/form-data 上传皮肤', res);
 			}
 
-			const data: Record<string, string> = {};
-			const fileData: Buffer[] = [];
+			let upload;
 			try {
-				const parts = req.parts();
-				for await (const part of parts) {
-					if (part.type === 'file') {
-						fileData.push(await part.toBuffer());
-					} else {
-						data[part.fieldname] = String(part.value ?? '');
-					}
-				}
+				upload = await readSkinMultipart(req);
 			} catch (error) {
-				if (isFileTooLarge(error)) {
+				if (isMultipartFileTooLarge(error)) {
 					return illegalArgument('皮肤文件过大，请压缩后再上传', res);
 				}
 
 				throw error;
 			}
 
-			const model = data.model;
-			if ((model !== 'classic' && model !== 'slim') || fileData.length !== 1) {
+			const { model, file } = upload;
+			if ((model !== 'classic' && model !== 'slim') || !file) {
 				return illegalArgument('请选择一张皮肤文件，并指定 classic 或 slim 模型', res);
 			}
 
-			const skin = await toValidatedSkin(fileData[0]);
+			const skin = await toValidatedSkin(file);
 			if (!skin) {
 				return illegalArgument('皮肤无效：仅支持 64×64 或 64×32 的 PNG，且头部需要有可见像素', res);
 			}
@@ -240,7 +252,8 @@ export default {
 				updated_at: new Date()
 			});
 			return toPublicUser(updated);
-		});
+		}
+		);
 
 		app.delete('/user/skin', async (req, res) => {
 			const user = req.authUser!;

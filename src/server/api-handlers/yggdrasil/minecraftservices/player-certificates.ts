@@ -1,5 +1,6 @@
 import { LRUCache } from 'lru-cache/raw';
 import { createPublicKey, sign } from 'node:crypto';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../../config/rate-limit.ts';
 import { signaturePriKey } from '../../../data.ts';
 import type { ApiHandler } from '../../../types.ts';
 import { illegalArgument, unauthorized } from '../../../utils/errors/api-error.ts';
@@ -18,9 +19,14 @@ interface PlayerCertificate {
 }
 
 const certificates = new LRUCache<string, PlayerCertificate>({
+	max: 512,
 	ttl: 60 * 60 * 24 * 1000,
 	ttlAutopurge: true
 });
+
+function certificateCacheKey(user: { uid: number; profile_uuid: string; session_version: number }) {
+	return `${user.uid}:${user.profile_uuid}:${user.session_version}`;
+}
 
 function uuidToBytes(uuid: string): Buffer {
 	return Buffer.from(uuid.replaceAll('-', ''), 'hex');
@@ -32,7 +38,17 @@ function toMojangIso(date: Date): string {
 
 export default {
 	fastifyRegistrar: app => {
-		app.post('/yggdrasil/minecraftservices/player/certificates', async (req, res) => {
+		app.post(
+			'/yggdrasil/minecraftservices/player/certificates',
+			{
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
+				}
+			},
+			async (req, res) => {
 			const result = await authorize(req);
 			if (!result) {
 				return unauthorized(res);
@@ -42,7 +58,12 @@ export default {
 				return illegalArgument('No profile was found for this user.', res);
 			}
 
-			let cert = certificates.get(result.user.email);
+			const cacheKey = certificateCacheKey({
+				uid: result.user.uid,
+				profile_uuid: result.user.profile_uuid,
+				session_version: result.user.session_version
+			});
+			let cert = certificates.get(cacheKey);
 			if (!cert) {
 				const generated = await generateRsaKeyPair(2048);
 				const now = Date.now();
@@ -70,10 +91,11 @@ export default {
 					refreshedAfter: toMojangIso(refreshedAfterDate)
 				};
 
-				certificates.set(result.user.email, cert);
+				certificates.set(cacheKey, cert);
 			}
 
 			return cert;
-		});
+			}
+		);
 	}
 } satisfies ApiHandler;

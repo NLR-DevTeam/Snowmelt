@@ -16,17 +16,6 @@ export default {
 				},
 				config: {
 					rateLimit: {
-						keyGenerator(req) {
-							const body = req.body;
-							if (body && typeof body === 'object' && 'username' in body) {
-								const username = body.username;
-								if (typeof username === 'string' && username) {
-									return username;
-								}
-							}
-
-							return req.ip;
-						},
 						max: 3,
 						timeWindow: '1m',
 						errorResponseBuilder: () => invalidCredentials()
@@ -35,8 +24,15 @@ export default {
 			},
 			async (req, res) => {
 				const body = req.body;
-				const targetUser = await queryUser(db, { email: body.username });
-				if (!targetUser || targetUser.suspended || !(await verifyPassword(body.password, targetUser.password!))) {
+				const username = body.username.trim().toLowerCase();
+				const targetUser = await queryUser(db, { email: username });
+				if (
+					!targetUser ||
+					targetUser.suspended ||
+					!targetUser.email_verified ||
+					!targetUser.password ||
+					!(await verifyPassword(body.password, targetUser.password))
+				) {
 					return invalidCredentials(res);
 				}
 

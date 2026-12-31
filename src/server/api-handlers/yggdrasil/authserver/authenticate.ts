@@ -26,8 +26,15 @@ export default {
 			},
 			async (req, res) => {
 				const body = req.body;
-				const targetUser = await queryUser(db, { email: body.username });
-				if (!targetUser || targetUser.suspended || !(await verifyPassword(body.password, targetUser.password!))) {
+				const username = body.username.trim().toLowerCase();
+				const targetUser = await queryUser(db, { email: username });
+				if (
+					!targetUser ||
+					targetUser.suspended ||
+					!targetUser.email_verified ||
+					!targetUser.password ||
+					!(await verifyPassword(body.password, targetUser.password))
+				) {
 					return invalidCredentials(res);
 				}
 

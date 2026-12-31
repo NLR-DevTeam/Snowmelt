@@ -8,6 +8,7 @@ import fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
 import { initializeEnvFile } from './config/initialize.ts';
+import { GLOBAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from './config/rate-limit.ts';
 import { validateConfig } from './config/validator.ts';
 import { repoRoot } from './paths.ts';
 import type { ApiHandler } from './types.ts';
@@ -71,12 +72,94 @@ const app = fastify({
 	bodyLimit: getConfFileSize('MAX_BODY')
 });
 
+const CONTENT_SECURITY_POLICY = [
+	"default-src 'self'",
+	"script-src 'self'",
+	"style-src 'self' 'unsafe-inline'",
+	"img-src 'self' data: blob: https:",
+	"font-src 'self' data:",
+	"connect-src 'self'",
+	"worker-src 'self' blob:",
+	"object-src 'none'",
+	"base-uri 'self'",
+	"form-action 'self'",
+	"frame-ancestors 'none'"
+].join('; ');
+
+app.addHook('onRequest', async (request, reply) => {
+	if (request.method === 'GET' || request.method === 'HEAD' || request.method === 'OPTIONS') {
+		return;
+	}
+
+	if (request.headers['sec-fetch-site'] === 'cross-site') {
+		return reply.code(403).send({ error: 'Forbidden', errorMessage: '已拒绝跨站请求' });
+	}
+
+	const origin = request.headers.origin;
+	if (origin === undefined) {
+		return;
+	}
+
+	let originHost: string;
+	try {
+		originHost = new URL(origin).host.toLowerCase();
+	} catch {
+		return reply.code(403).send({ error: 'Forbidden', errorMessage: '已拒绝跨站请求' });
+	}
+
+	const allowedHosts = new Set<string>();
+	if (request.headers.host) {
+		allowedHosts.add(request.headers.host.toLowerCase());
+	}
+
+	try {
+		allowedHosts.add(new URL(getConfString('APP_URL')).host.toLowerCase());
+	} catch {
+		// APP_URL validation already reports malformed values during configuration loading
+	}
+
+	if (!allowedHosts.has(originHost)) {
+		return reply.code(403).send({ error: 'Forbidden', errorMessage: '已拒绝跨站请求' });
+	}
+});
+
+app.addHook('onSend', async (request, reply, payload) => {
+	reply.header('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+	reply.header('X-Content-Type-Options', 'nosniff');
+	reply.header('X-Frame-Options', 'DENY');
+	reply.header('Referrer-Policy', 'no-referrer');
+	reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+	reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+	if (request.protocol === 'https') {
+		reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+	}
+
+	if (request.url.startsWith('/api/') && !reply.getHeader('cache-control')) {
+		reply.header('Cache-Control', 'no-store');
+	}
+
+	return payload;
+});
+
 await app.register(fastifyCookie);
-await app.register(fastifyRateLimit);
+await app.register(fastifyRateLimit, {
+	global: true,
+	max: GLOBAL_RATE_LIMIT_MAX,
+	timeWindow: RATE_LIMIT_WINDOW,
+	keyGenerator: req => req.ip,
+	errorResponseBuilder: () => ({
+		statusCode: 429,
+		error: 'TooManyRequests',
+		errorMessage: '请求过于频繁，请稍后再试'
+	})
+});
 
 await app.register(fastifyMultipart, {
 	limits: {
-		fileSize: getConfFileSize('MAX_FILE_SIZE')
+		fileSize: getConfFileSize('MAX_FILE_SIZE'),
+		fieldSize: 1024,
+		fieldNameSize: 100,
+		parts: 32
 	}
 });
 
@@ -87,6 +170,7 @@ await app.register(fastifyStatic, {
 const pageRoutes: Record<string, string> = {
 	'/login': 'pages/login.html',
 	'/register': 'pages/login.html',
+	'/verify-email': 'pages/verify-email.html',
 	'/forgot-password': 'pages/forgot-password.html',
 	'/setup': 'pages/setup.html',
 	'/account': 'pages/account.html',

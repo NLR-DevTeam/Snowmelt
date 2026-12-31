@@ -8,6 +8,7 @@ import {
 	type AdminUserParams,
 	type AdminUsersQuery
 } from '../../api-schema.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../config/rate-limit.ts';
 import { db } from '../../db/connection.ts';
 import { revokeAllTokenFrom } from '../../db/table/access-tokens.ts';
 import {
@@ -68,6 +69,12 @@ export default {
 			{
 				schema: {
 					body: adminCreateUserBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
@@ -114,6 +121,12 @@ export default {
 				schema: {
 					params: adminUserParamsSchema,
 					body: adminUpdateUserBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {

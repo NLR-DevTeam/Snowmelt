@@ -5,6 +5,7 @@ export const PAGE_URLS = {
 	boot: '/',
 	login: '/login',
 	register: '/register',
+	verifyEmail: '/verify-email',
 	forgotPassword: '/forgot-password',
 	setup: '/setup',
 	account: '/account',

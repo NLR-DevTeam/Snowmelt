@@ -8,6 +8,7 @@ export interface UsersTable {
 	uid: Generated<number>;
 	email: string;
 	password: string | null;
+	email_verified: Generated<boolean>;
 	is_admin: Generated<boolean>;
 	suspended: Generated<boolean>;
 	profile_uuid: Generated<string | null>;
@@ -204,6 +205,7 @@ export function toPublicUser(user: User) {
 	return {
 		uid: user.uid,
 		email: user.email,
+		emailVerified: user.email_verified,
 		isAdmin: user.is_admin,
 		suspended: user.suspended,
 		profileUuid: user.profile_uuid,

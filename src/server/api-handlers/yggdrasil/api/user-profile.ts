@@ -1,11 +1,13 @@
 import { userProfileParamsSchema, type UserProfileParams } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
+import { RATE_LIMIT_WINDOW, SKIN_UPLOAD_RATE_LIMIT_MAX } from '../../../config/rate-limit.ts';
 import { db } from '../../../db/connection.ts';
 import { updateUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
 import { invalidSkin, malformedRequest, skinChangeNotAllowed, unauthorized } from '../../../utils/errors/api-error.ts';
 import { authorize } from '../../../utils/auth/bearer-token-validator.ts';
 import { createCache } from '../../../utils/minecraft/skin-cache.ts';
+import { isMultipartFileTooLarge, readSkinMultipart } from '../../../utils/minecraft/skin-upload.ts';
 import { toValidatedSkin } from '../../../utils/minecraft/skin-validator.ts';
 
 export default {
@@ -17,8 +19,9 @@ export default {
 					params: userProfileParamsSchema
 				},
 				config: {
-					multipartOptions: {
-						limits: { files: 1 }
+					rateLimit: {
+						max: SKIN_UPLOAD_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
 					}
 				}
 			},
@@ -38,24 +41,23 @@ export default {
 					return malformedRequest(res);
 				}
 
-				const data: Record<string, unknown> = {};
-				const fileData: Buffer[] = [];
-
-				const parts = req.parts();
-				for await (const part of parts) {
-					if (part.type === 'file') {
-						fileData.push(await part.toBuffer());
-					} else {
-						data[part.fieldname] = part.value;
+				let upload;
+				try {
+					upload = await readSkinMultipart(req);
+				} catch (error) {
+					if (isMultipartFileTooLarge(error)) {
+						return malformedRequest(res);
 					}
+
+					throw error;
 				}
 
-				const model = typeof data.model === 'string' ? data.model : null;
-				if ((model !== '' && model !== 'slim') || fileData.length === 0) {
+				const { model, file } = upload;
+				if ((model !== '' && model !== 'slim') || !file) {
 					return malformedRequest(res);
 				}
 
-				const skin = await toValidatedSkin(fileData[0]);
+				const skin = await toValidatedSkin(file);
 				if (!skin) {
 					return invalidSkin(res);
 				}

@@ -16,7 +16,7 @@ export async function authorize(req: FastifyRequest, targetUUID?: string) {
 	}
 
 	const user = await queryUser(db, { email: accessToken.user });
-	if (!user || user.suspended || (targetUUID && user.profile_uuid != toSignedUUID(targetUUID))) {
+	if (!user || user.suspended || !user.email_verified || (targetUUID && user.profile_uuid != toSignedUUID(targetUUID))) {
 		return null;
 	}
 

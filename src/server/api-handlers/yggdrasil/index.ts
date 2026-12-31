@@ -8,7 +8,8 @@ export default {
 		['/yggdrasil', '/yggdrasil/'].forEach(route => {
 			app.get(route, () => {
 				const appUrl = new URL(getConfString('APP_URL'));
-				const normalizedUrl = appUrl.href;
+				const normalizedUrl = appUrl.href.endsWith('/') ? appUrl.href : appUrl.href + '/';
+				const registerUrl = new URL('register', normalizedUrl).toString();
 
 				return {
 					meta: {
@@ -17,7 +18,7 @@ export default {
 						serverName: getConfString('APP_NAME'),
 						links: {
 							homepage: normalizedUrl,
-							register: normalizedUrl + 'register'
+							register: registerUrl
 						},
 						'feature.non_email_login': false,
 						'feature.legacy_skin_api': false,

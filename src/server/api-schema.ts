@@ -4,9 +4,9 @@ import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 export const authenticateBodySchema = {
 	type: 'object',
 	properties: {
-		username: { type: 'string', format: 'email' },
-		password: { type: 'string' },
-		clientToken: { type: 'string' },
+		username: { type: 'string', format: 'email', maxLength: 255 },
+		password: { type: 'string', maxLength: 256 },
+		clientToken: { type: 'string', maxLength: 255 },
 		requestUser: { type: 'boolean' },
 		agent: {
 			type: 'object',
@@ -24,8 +24,8 @@ export type AuthenticateBody = FromSchema<typeof authenticateBodySchema>;
 export const refreshBodySchema = {
 	type: 'object',
 	properties: {
-		accessToken: { type: 'string' },
-		clientToken: { type: 'string' },
+		accessToken: { type: 'string', maxLength: 255 },
+		clientToken: { type: 'string', maxLength: 255 },
 		requestUser: { type: 'boolean' },
 		selectedProfile: {
 			type: 'object',
@@ -56,8 +56,8 @@ export type RefreshBody = FromSchema<typeof refreshBodySchema>;
 export const validateBodySchema = {
 	type: 'object',
 	properties: {
-		accessToken: { type: 'string' },
-		clientToken: { type: 'string' }
+		accessToken: { type: 'string', maxLength: 255 },
+		clientToken: { type: 'string', maxLength: 255 }
 	},
 	required: ['accessToken']
 } as const satisfies JSONSchema;
@@ -67,8 +67,8 @@ export type ValidateBody = FromSchema<typeof validateBodySchema>;
 export const invalidateBodySchema = {
 	type: 'object',
 	properties: {
-		accessToken: { type: 'string' },
-		clientToken: { type: 'string' }
+		accessToken: { type: 'string', maxLength: 255 },
+		clientToken: { type: 'string', maxLength: 255 }
 	},
 	required: ['accessToken']
 } as const satisfies JSONSchema;
@@ -78,8 +78,8 @@ export type InvalidateBody = FromSchema<typeof invalidateBodySchema>;
 export const signoutBodySchema = {
 	type: 'object',
 	properties: {
-		username: { type: 'string', format: 'email' },
-		password: { type: 'string' }
+		username: { type: 'string', format: 'email', maxLength: 255 },
+		password: { type: 'string', maxLength: 256 }
 	},
 	required: ['username', 'password']
 } as const satisfies JSONSchema;
@@ -90,9 +90,9 @@ export type SignoutBody = FromSchema<typeof signoutBodySchema>;
 export const joinBodySchema = {
 	type: 'object',
 	properties: {
-		accessToken: { type: 'string' },
+		accessToken: { type: 'string', maxLength: 255 },
 		selectedProfile: { type: 'string', pattern: '^[0-9a-f]{32}$' },
-		serverId: { type: 'string' }
+		serverId: { type: 'string', maxLength: 255 }
 	},
 	required: ['accessToken', 'selectedProfile', 'serverId']
 } as const satisfies JSONSchema;
@@ -102,9 +102,9 @@ export type JoinBody = FromSchema<typeof joinBodySchema>;
 export const hasJoinedQuerySchema = {
 	type: 'object',
 	properties: {
-		username: { type: 'string' },
-		serverId: { type: 'string' },
-		ip: { type: 'string' }
+		username: { type: 'string', maxLength: 255 },
+		serverId: { type: 'string', maxLength: 255 },
+		ip: { type: 'string', maxLength: 64 }
 	},
 	required: ['username', 'serverId']
 } as const satisfies JSONSchema;
@@ -134,7 +134,7 @@ export type SkinParams = FromSchema<typeof skinParamsSchema>;
 
 export const profilesBodySchema = {
 	type: 'array',
-	items: { type: 'string', minLength: 1 },
+	items: { type: 'string', minLength: 1, maxLength: 16 },
 	minItems: 1,
 	maxItems: 10
 } as const satisfies JSONSchema;
@@ -202,7 +202,7 @@ export const setupBodySchema = {
 	type: 'object',
 	properties: {
 		email: { type: 'string', format: 'email', maxLength: 255 },
-		password: { type: 'string', minLength: 1 },
+		password: { type: 'string', minLength: 8, maxLength: 256 },
 		...siteCoreProperties,
 		pgHost: { type: 'string', minLength: 1, maxLength: 255 },
 		pgPort: { type: 'string', pattern: '^\\d{1,5}$' },
@@ -228,7 +228,7 @@ export const loginBodySchema = {
 	type: 'object',
 	properties: {
 		email: { type: 'string', format: 'email', maxLength: 255 },
-		password: { type: 'string', minLength: 1 }
+		password: { type: 'string', minLength: 1, maxLength: 256 }
 	},
 	required: ['email', 'password']
 } as const satisfies JSONSchema;
@@ -250,7 +250,7 @@ export const resetPasswordBodySchema = {
 	properties: {
 		email: { type: 'string', format: 'email', maxLength: 255 },
 		code: { type: 'string', minLength: 1, maxLength: 8 },
-		newPassword: { type: 'string', minLength: 1 }
+		newPassword: { type: 'string', minLength: 8, maxLength: 256 }
 	},
 	required: ['email', 'code', 'newPassword']
 } as const satisfies JSONSchema;
@@ -261,12 +261,33 @@ export const registerBodySchema = {
 	type: 'object',
 	properties: {
 		email: { type: 'string', format: 'email', maxLength: 255 },
-		password: { type: 'string', minLength: 1 }
+		password: { type: 'string', minLength: 8, maxLength: 256 }
 	},
 	required: ['email', 'password']
 } as const satisfies JSONSchema;
 
 export type RegisterBody = FromSchema<typeof registerBodySchema>;
+
+export const verifyEmailBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 },
+		code: { type: 'string', minLength: 1, maxLength: 8 }
+	},
+	required: ['email', 'code']
+} as const satisfies JSONSchema;
+
+export type VerifyEmailBody = FromSchema<typeof verifyEmailBodySchema>;
+
+export const resendVerificationBodySchema = {
+	type: 'object',
+	properties: {
+		email: { type: 'string', format: 'email', maxLength: 255 }
+	},
+	required: ['email']
+} as const satisfies JSONSchema;
+
+export type ResendVerificationBody = FromSchema<typeof resendVerificationBodySchema>;
 
 export const updateProfileNameBodySchema = {
 	type: 'object',
@@ -281,8 +302,8 @@ export type ProfileNameBody = FromSchema<typeof updateProfileNameBodySchema>;
 export const changePasswordBodySchema = {
 	type: 'object',
 	properties: {
-		currentPassword: { type: 'string' },
-		newPassword: { type: 'string', minLength: 1 }
+		currentPassword: { type: 'string', minLength: 1, maxLength: 256 },
+		newPassword: { type: 'string', minLength: 8, maxLength: 256 }
 	},
 	required: ['currentPassword', 'newPassword']
 } as const satisfies JSONSchema;
@@ -292,7 +313,7 @@ export type ChangePasswordBody = FromSchema<typeof changePasswordBodySchema>;
 export const forceChangePasswordBodySchema = {
 	type: 'object',
 	properties: {
-		newPassword: { type: 'string', minLength: 1 }
+		newPassword: { type: 'string', minLength: 8, maxLength: 256 }
 	},
 	required: ['newPassword']
 } as const satisfies JSONSchema;
@@ -302,7 +323,7 @@ export type ForceChangePasswordBody = FromSchema<typeof forceChangePasswordBodyS
 export const deletionRequestBodySchema = {
 	type: 'object',
 	properties: {
-		password: { type: 'string', minLength: 1 }
+		password: { type: 'string', minLength: 1, maxLength: 256 }
 	},
 	required: ['password']
 } as const satisfies JSONSchema;
@@ -360,7 +381,7 @@ export const adminUpdateUserBodySchema = {
 	type: 'object',
 	properties: {
 		profileName: { type: 'string', maxLength: 16 },
-		password: { type: 'string', minLength: 1 },
+		password: { type: 'string', minLength: 8, maxLength: 256 },
 		isAdmin: { type: 'boolean' },
 		suspended: { type: 'boolean' },
 		dismissDeletionRequest: { type: 'boolean' }

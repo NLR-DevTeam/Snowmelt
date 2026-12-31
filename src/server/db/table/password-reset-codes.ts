@@ -35,16 +35,13 @@ export async function upsertPasswordResetCode(
 		.execute();
 }
 
-export async function queryPasswordResetCode(db: Kysely<Database>, email: string) {
-	return await db.selectFrom('password_reset_codes').selectAll().where('email', '=', email).executeTakeFirst();
-}
-
-export async function incrementPasswordResetAttempts(db: Kysely<Database>, email: string) {
-	await db
-		.updateTable('password_reset_codes')
-		.set({ attempts: sql<number>`attempts + 1` })
+export async function queryPasswordResetCodeForUpdate(db: Kysely<Database>, email: string) {
+	return await db
+		.selectFrom('password_reset_codes')
+		.selectAll()
 		.where('email', '=', email)
-		.execute();
+		.forUpdate()
+		.executeTakeFirst();
 }
 
 export async function deletePasswordResetCode(db: Kysely<Database>, email: string) {

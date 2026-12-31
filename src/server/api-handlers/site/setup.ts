@@ -60,7 +60,7 @@ export default {
 						profile_name: null,
 						profile_uuid: null
 					});
-					await setAuthCookie(res, user.email, user.session_version);
+					await setAuthCookie(res, user);
 					return toPublicUser(user);
 				} catch (error) {
 					if (isUniqueViolation(error)) {

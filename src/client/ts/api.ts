@@ -15,6 +15,7 @@ export interface SiteConfig {
 export interface User {
 	uid: number;
 	email: string;
+	emailVerified: boolean;
 	isAdmin: boolean;
 	suspended: boolean;
 	profileUuid: string | null;

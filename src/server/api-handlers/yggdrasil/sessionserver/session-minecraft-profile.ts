@@ -1,5 +1,6 @@
 import { singleProfileParamsSchema, type SingleProfileParams } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../../config/rate-limit.ts';
 import { db } from '../../../db/connection.ts';
 import { getUserProfile, queryUser } from '../../../db/table/users.ts';
 import { type ApiHandler } from '../../../types.ts';
@@ -13,25 +14,35 @@ export default {
 			{
 				schema: {
 					params: singleProfileParamsSchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
 				const { uuid } = req.params;
 				const user = await queryUser(db, { profile_uuid: toSignedUUID(uuid) });
-				if (!user) {
-					if (!getConfBoolean('MOJANG_FALLBACK_ENABLED')) {
+				if (user) {
+					if (user.suspended || !user.email_verified) {
 						return res.code(204).send();
 					}
 
-					const officialProfile = await queryFullProfile(uuid);
-					if (!officialProfile) {
-						return res.code(204).send();
-					}
-
-					return officialProfile;
+					return await getUserProfile(user);
 				}
 
-				return await getUserProfile(user);
+				if (!getConfBoolean('MOJANG_FALLBACK_ENABLED')) {
+					return res.code(204).send();
+				}
+
+				const officialProfile = await queryFullProfile(uuid);
+				if (!officialProfile) {
+					return res.code(204).send();
+				}
+
+				return officialProfile;
 			}
 		);
 	}

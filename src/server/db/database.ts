@@ -1,5 +1,6 @@
 import { Kysely, type Updateable } from 'kysely';
 import type { AccessTokensTable } from './table/access-tokens.ts';
+import type { EmailVerificationCodesTable } from './table/email-verification-codes.ts';
 import type { MojangUUIDMapTable } from './table/mojang-uuid-map.ts';
 import type { PasswordResetCodesTable } from './table/password-reset-codes.ts';
 import type { PlayerAccessEntriesTable, PlayerAccessSettingsTable } from './table/player-access.ts';
@@ -14,6 +15,7 @@ export type AtLeastOne<T> = {
 export interface Database {
 	users: UsersTable;
 	access_tokens: AccessTokensTable;
+	email_verification_codes: EmailVerificationCodesTable;
 	mojang_uuid_map: MojangUUIDMapTable;
 	password_reset_codes: PasswordResetCodesTable;
 	player_access_settings: PlayerAccessSettingsTable;

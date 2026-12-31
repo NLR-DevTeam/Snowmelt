@@ -234,7 +234,8 @@ export async function queryDetailsByNames(names: string[]): Promise<ProfileDetai
 					headers: {
 						'Content-Type': 'application/json'
 					},
-					body: JSON.stringify(remaining)
+					body: JSON.stringify(remaining),
+					signal: AbortSignal.timeout(8000)
 				}
 			);
 
@@ -257,7 +258,13 @@ export async function queryDetailsByNames(names: string[]): Promise<ProfileDetai
 
 export async function queryFullProfile(uuid: string) {
 	try {
-		const resp = await fetch(resolveMinecraftServiceUrl('sessionserver', `session/minecraft/profile/${uuid}`));
+		const resp = await fetch(resolveMinecraftServiceUrl('sessionserver', `session/minecraft/profile/${uuid}`), {
+			signal: AbortSignal.timeout(8000)
+		});
+		if (!resp.ok) {
+			return null;
+		}
+
 		const data = await resp.json();
 		return data;
 	} catch {

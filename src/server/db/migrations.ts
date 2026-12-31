@@ -178,5 +178,80 @@ export default {
 		async down(db: Kysely<any>) {
 			await db.schema.alterTable('users').dropColumn('uid').execute();
 		}
+	},
+
+	'0010-email-verification': {
+		async up(db: Kysely<any>) {
+			await db.schema
+				.alterTable('users')
+				.addColumn('email_verified', 'boolean', col => col.notNull().defaultTo(true))
+				.execute();
+
+			await db.schema
+				.createTable('email_verification_codes')
+				.addColumn('email', 'varchar(255)', col =>
+					col.primaryKey().references('users.email').onDelete('cascade')
+				)
+				.addColumn('code_hash', 'varchar(64)', col => col.notNull())
+				.addColumn('expires_at', 'timestamptz', col => col.notNull())
+				.addColumn('attempts', 'integer', col => col.notNull().defaultTo(0))
+				.addColumn('created_at', 'timestamptz', col => col.notNull().defaultTo(sql`now()`))
+				.execute();
+		},
+
+		async down(db: Kysely<any>) {
+			await db.schema.dropTable('email_verification_codes').execute();
+			await db.schema.alterTable('users').dropColumn('email_verified').execute();
+		}
+	},
+
+	'0011-uid-non-reuse': {
+		async up(db: Kysely<any>) {
+			await sql`
+				CREATE TABLE retired_user_uids (
+					uid integer PRIMARY KEY,
+					retired_at timestamptz NOT NULL DEFAULT now()
+				)
+			`.execute(db);
+			await sql`
+				CREATE FUNCTION users_retire_uid() RETURNS trigger LANGUAGE plpgsql AS $$
+				BEGIN
+					INSERT INTO retired_user_uids (uid) VALUES (OLD.uid)
+					ON CONFLICT (uid) DO NOTHING;
+					RETURN OLD;
+				END;
+				$$
+			`.execute(db);
+			await sql`
+				CREATE FUNCTION users_forbid_uid_reuse() RETURNS trigger LANGUAGE plpgsql AS $$
+				BEGIN
+					IF EXISTS (SELECT 1 FROM retired_user_uids WHERE uid = NEW.uid) THEN
+						RAISE EXCEPTION 'user uid % has been retired and cannot be reused', NEW.uid
+							USING ERRCODE = 'unique_violation';
+					END IF;
+					RETURN NEW;
+				END;
+				$$
+			`.execute(db);
+			await sql`
+				CREATE TRIGGER users_retire_uid_trigger
+				AFTER DELETE ON users
+				FOR EACH ROW EXECUTE FUNCTION users_retire_uid()
+			`.execute(db);
+			await sql`
+				CREATE TRIGGER users_forbid_uid_reuse_trigger
+				BEFORE INSERT ON users
+				FOR EACH ROW EXECUTE FUNCTION users_forbid_uid_reuse()
+			`.execute(db);
+			await sql`ALTER SEQUENCE IF EXISTS users_uid_seq NO CYCLE`.execute(db);
+		},
+
+		async down(db: Kysely<any>) {
+			await sql`DROP TRIGGER IF EXISTS users_forbid_uid_reuse_trigger ON users`.execute(db);
+			await sql`DROP TRIGGER IF EXISTS users_retire_uid_trigger ON users`.execute(db);
+			await sql`DROP FUNCTION IF EXISTS users_forbid_uid_reuse()`.execute(db);
+			await sql`DROP FUNCTION IF EXISTS users_retire_uid()`.execute(db);
+			await sql`DROP TABLE IF EXISTS retired_user_uids`.execute(db);
+		}
 	}
 } as const;

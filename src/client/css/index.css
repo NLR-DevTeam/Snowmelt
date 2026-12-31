@@ -519,6 +519,7 @@ input:disabled {
 .auth-forgot-row {
 	display: flex;
 	justify-content: flex-end;
+	gap: 16px;
 	margin: -6px 0 -14px;
 }
 

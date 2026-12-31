@@ -141,10 +141,6 @@
                     </section>
 
                     <section id="admin-panel-access" class="admin-panel" aria-label="黑白名单" hidden>
-                        <div class="status-stack">
-                            <s-alert id="access-alert" hidden></s-alert>
-                        </div>
-
                         <div class="access-grid">
                                 <section class="access-section" data-access-list="blacklist" aria-labelledby="blacklist-title">
                                     <div class="access-header">
@@ -210,7 +206,6 @@
 
                     <section id="admin-panel-settings" class="admin-panel" aria-label="站点设置" hidden>
                                 <form id="admin-settings-form" class="form-stack" novalidate>
-                                    <s-alert id="admin-settings-alert" hidden></s-alert>
                                     <div class="form-actions form-actions--end">
                                         <s-button type="outlined" id="admin-settings-reload">从 .env 重载</s-button>
                                         <s-button type="filled" id="admin-settings-submit">保存设置</s-button>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>验证邮箱 - Snowmelt</title>
+    <link rel="stylesheet" href="../css/index.css" />
+    <script type="module" src="../ts/pages/verify-email.ts"></script>
+</head>
+
+<body style="display: none;">
+    <s-page theme="auto">
+        <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+        <div class="site-shell">
+            <main id="main-content" class="page-main page-main--auth page-main--standalone">
+                <div class="panel auth-panel">
+                    <div class="panel-body">
+                        <h1>验证邮箱</h1>
+                        <p class="page-lead">输入发送到邮箱的 8 位验证码，验证码 15 分钟内有效</p>
+
+                        <div class="status-stack">
+                            <p id="auth-loading" class="state-text" role="status">正在准备邮箱验证页…</p>
+                            <div id="auth-error" hidden>
+                                <s-alert id="auth-error-alert" type="error" role="alert"></s-alert>
+                                <div class="form-actions">
+                                    <s-button type="outlined" id="auth-retry">重试</s-button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="verify-content" hidden>
+                            <div id="verify-form-wrap">
+                                <div class="status-stack">
+                                    <s-alert id="verify-info" type="info" role="status">如果您先前未注册，则我们已向您的邮箱发送一封验证邮件</s-alert>
+                                </div>
+
+                                <form id="verify-form" class="form-stack" novalidate>
+                                    <s-alert id="verify-alert" hidden></s-alert>
+
+                                    <s-text-field id="verify-email" label="邮箱">
+                                        <div slot="text" id="verify-email-error" role="alert" hidden></div>
+                                    </s-text-field>
+
+                                    <s-text-field id="verify-code" label="8 位数字验证码">
+                                        <div slot="text" id="verify-code-error" role="alert" hidden></div>
+                                    </s-text-field>
+
+                                    <div class="form-actions form-actions--center">
+                                        <s-button type="filled" id="verify-submit" class="full-width">验证邮箱</s-button>
+                                    </div>
+
+                                    <div class="form-links">
+                                        <s-button type="text" id="verify-resend">重新发送验证码</s-button>
+                                    </div>
+                                </form>
+
+                                <p class="form-links">
+                                    <a class="link-button" href="/login">返回登录</a>
+                                </p>
+                            </div>
+
+                            <div id="verify-success" hidden>
+                                <s-alert type="success" role="status">邮箱验证成功，请登录</s-alert>
+                                <div class="form-actions form-actions--center">
+                                    <s-button type="filled" id="verify-success-login" class="full-width">返回登录</s-button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </s-page>
+</body>
+
+</html>

@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 const cleanPageRoutes: Record<string, string> = {
 	'/login': '/pages/login.html',
 	'/register': '/pages/login.html',
+	'/verify-email': '/pages/verify-email.html',
 	'/forgot-password': '/pages/forgot-password.html',
 	'/setup': '/pages/setup.html',
 	'/account': '/pages/account.html',
@@ -49,6 +50,7 @@ export default defineConfig({
 			input: {
 				main: resolve(import.meta.dirname, 'index.html'),
 				login: resolve(import.meta.dirname, 'pages/login.html'),
+				verifyEmail: resolve(import.meta.dirname, 'pages/verify-email.html'),
 				forgotPassword: resolve(import.meta.dirname, 'pages/forgot-password.html'),
 				setup: resolve(import.meta.dirname, 'pages/setup.html'),
 				account: resolve(import.meta.dirname, 'pages/account.html'),

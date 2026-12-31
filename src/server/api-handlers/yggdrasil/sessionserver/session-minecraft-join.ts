@@ -1,5 +1,5 @@
 import { joinBodySchema, type JoinBody } from '../../../api-schema.ts';
-import { sessions } from '../../../data.ts';
+import { makeSessionKey, setUserSession } from '../../../data.ts';
 import { db } from '../../../db/connection.ts';
 import { queryToken } from '../../../db/table/access-tokens.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
@@ -27,7 +27,14 @@ export default {
 				}
 
 				const user = await queryUser(db, { email: targetToken.user });
-				if (!user || user.suspended || user.profile_uuid != selectedProfile) {
+				if (
+					!user ||
+					user.suspended ||
+					!user.email_verified ||
+					!user.profile_uuid ||
+					!user.profile_name ||
+					user.profile_uuid != selectedProfile
+				) {
 					return invalidToken(res);
 				}
 
@@ -36,7 +43,7 @@ export default {
 					return accessDenied(res);
 				}
 
-				sessions.set(`id=${body.serverId}&user=${user.profile_name}`, user.email);
+				setUserSession(user.email, makeSessionKey(body.serverId, user.profile_name));
 				res.code(204).send();
 			}
 		);

@@ -116,18 +116,6 @@ export async function addPlayerAccessEntry(
 	return toEntry(row);
 }
 
-export async function setPlayerAccessEntryName(
-	db: Kysely<Database>,
-	id: string,
-	playerName: string | null
-): Promise<void> {
-	await db
-		.updateTable('player_access_entries')
-		.set({ player_name: playerName })
-		.where('id', '=', id)
-		.execute();
-}
-
 export async function removePlayerAccessEntry(
 	db: Kysely<Database>,
 	listType: AccessListType,

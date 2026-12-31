@@ -148,7 +148,7 @@ const settingsSections = byId('admin-settings-sections');
 settingsSections.innerHTML = siteSettingsSectionsHtml({ extended: true });
 
 const settingsForm = byId<HTMLFormElement>('admin-settings-form');
-const settingsAlert = byId('admin-settings-alert');
+const settingsAlert = pageAlert;
 const settingsSubmit = byId<BusyButton>('admin-settings-submit');
 const settingsReloadButton = byId<BusyButton>('admin-settings-reload');
 const settingsController = createSiteSettingsController({
@@ -158,7 +158,7 @@ const settingsController = createSiteSettingsController({
 	onChange: () => clearAlert(settingsAlert)
 });
 
-const accessAlert = byId('access-alert');
+const accessAlert = pageAlert;
 
 interface AccessListElements {
 	type: AccessListType;

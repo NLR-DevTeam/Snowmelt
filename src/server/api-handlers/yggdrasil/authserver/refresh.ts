@@ -24,7 +24,7 @@ export default {
 				}
 
 				const targetUser = await queryUser(db, { email: targetToken.user });
-				if (!targetUser || targetUser.suspended) {
+				if (!targetUser || targetUser.suspended || !targetUser.email_verified) {
 					return invalidToken(res);
 				}
 

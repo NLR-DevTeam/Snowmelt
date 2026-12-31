@@ -12,14 +12,27 @@ export async function resolveAuthUser(req: FastifyRequest): Promise<User | null>
 	try {
 		await req.jwtVerify();
 		const payload = req.user;
-		if (!payload || typeof payload !== 'object' || !('email' in payload) || typeof payload.email !== 'string') {
+		if (
+			!payload ||
+			typeof payload !== 'object' ||
+			!('uid' in payload) ||
+			typeof payload.uid !== 'number' ||
+			!('email' in payload) ||
+			typeof payload.email !== 'string'
+		) {
 			return null;
 		}
 
 		const sessionVersion =
 			'sessionVersion' in payload && typeof payload.sessionVersion === 'number' ? payload.sessionVersion : 0;
-		const user = await queryUser(db, { email: payload.email });
-		if (!user || user.suspended || sessionVersion !== user.session_version) {
+		const user = await queryUser(db, { uid: payload.uid });
+		if (
+			!user ||
+			user.email !== payload.email ||
+			user.suspended ||
+			!user.email_verified ||
+			sessionVersion !== user.session_version
+		) {
 			return null;
 		}
 
@@ -29,8 +42,15 @@ export async function resolveAuthUser(req: FastifyRequest): Promise<User | null>
 	}
 }
 
-export async function setAuthCookie(reply: FastifyReply, email: string, sessionVersion: number) {
-	const token = await reply.jwtSign({ email, sessionVersion });
+export async function setAuthCookie(
+	reply: FastifyReply,
+	user: Pick<User, 'uid' | 'email' | 'session_version'>
+) {
+	const token = await reply.jwtSign({
+		uid: user.uid,
+		email: user.email,
+		sessionVersion: user.session_version
+	});
 	reply.setCookie('snowmelt-auth', token, {
 		path: '/',
 		httpOnly: true,

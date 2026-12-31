@@ -41,7 +41,11 @@ export default {
 					return forbidden('账号已被暂停，请联系管理员', res);
 				}
 
-				await setAuthCookie(res, user.email, user.session_version);
+				if (!user.email_verified) {
+					return forbidden('请先验证您的邮箱后再登录', res);
+				}
+
+				await setAuthCookie(res, user);
 				return toPublicUser(user);
 			}
 		);

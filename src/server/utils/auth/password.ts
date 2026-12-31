@@ -4,7 +4,7 @@ import { argon2id, hash, verify } from 'argon2';
 export async function hashPassword(password: string) {
 	return await hash(password, {
 		type: argon2id,
-		memoryCost: 4096 /* KiB */,
+		memoryCost: 24 * 1024 /* KiB */,
 		timeCost: 3,
 		parallelism: 4
 	});

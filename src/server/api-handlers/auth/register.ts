@@ -1,13 +1,20 @@
 import { registerBodySchema, type RegisterBody } from '../../api-schema.ts';
 import { getConfBoolean } from '../../config/getter.ts';
 import { db } from '../../db/connection.ts';
-import { insertUser, queryUser, toPublicUser } from '../../db/table/users.ts';
+import { upsertEmailVerificationCode } from '../../db/table/email-verification-codes.ts';
+import { insertUser } from '../../db/table/users.ts';
 import type { ApiHandler } from '../../types.ts';
-import { conflict, forbidden, illegalArgument } from '../../utils/errors/api-error.ts';
-import { setAuthCookie } from '../../utils/auth/auth.ts';
+import { forbidden, illegalArgument } from '../../utils/errors/api-error.ts';
 import { isUniqueViolation } from '../../utils/errors/db-error.ts';
-import { getRegistrationEmailSuffixes, isEmailAllowedByRegistrationSuffixes } from '../../utils/site/email-suffix.ts';
+import {
+	EMAIL_VERIFICATION_CODE_TTL_MS,
+	EMAIL_VERIFICATION_SENT_MESSAGE,
+	generateEmailVerificationCode,
+	hashEmailVerificationCode
+} from '../../utils/auth/email-verification.ts';
 import { hashPassword } from '../../utils/auth/password.ts';
+import { sendEmailVerificationCodeEmail } from '../../utils/mail/mail.ts';
+import { getRegistrationEmailSuffixes, isEmailAllowedByRegistrationSuffixes } from '../../utils/site/email-suffix.ts';
 
 export default {
 	fastifyRegistrar: app => {
@@ -41,27 +48,41 @@ export default {
 					return illegalArgument('该邮箱后缀不在站点允许的注册范围内', res);
 				}
 
-				const existing = await queryUser(db, { email });
-				if (existing) {
-					return conflict('该邮箱已注册', res);
-				}
+				const passwordHash = await hashPassword(body.password);
+				const code = generateEmailVerificationCode();
+				const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_CODE_TTL_MS);
+				let created = false;
 
 				try {
-					const user = await insertUser(db, {
-						email,
-						password: await hashPassword(body.password),
-						profile_name: null,
-						profile_uuid: null
+					await db.transaction().execute(async trx => {
+						await insertUser(trx, {
+							email,
+							password: passwordHash,
+							email_verified: false,
+							profile_name: null,
+							profile_uuid: null
+						});
+						await upsertEmailVerificationCode(
+							trx,
+							email,
+							hashEmailVerificationCode(email, code),
+							expiresAt
+						);
+						created = true;
 					});
-					await setAuthCookie(res, user.email, user.session_version);
-					return toPublicUser(user);
 				} catch (error) {
-					if (isUniqueViolation(error)) {
-						return conflict('该邮箱已注册', res);
+					if (!isUniqueViolation(error)) {
+						throw error;
 					}
-
-					throw error;
 				}
+
+				if (created) {
+					void sendEmailVerificationCodeEmail(email, code).catch(error => {
+						console.error('Failed to send email verification code', error);
+					});
+				}
+
+				return { message: EMAIL_VERIFICATION_SENT_MESSAGE };
 			}
 		);
 	}

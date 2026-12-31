@@ -1,5 +1,6 @@
 import { profilesBodySchema, type ProfilesBody } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../../config/rate-limit.ts';
 import { db } from '../../../db/connection.ts';
 import { queryUsersByNames } from '../../../db/table/users.ts';
 import { type ApiHandler, type ProfileDetail } from '../../../types.ts';
@@ -14,6 +15,12 @@ export default {
 					{
 						schema: {
 							body: profilesBodySchema
+						},
+						config: {
+							rateLimit: {
+								max: EXTERNAL_RATE_LIMIT_MAX,
+								timeWindow: RATE_LIMIT_WINDOW
+							}
 						}
 					},
 					async req => {

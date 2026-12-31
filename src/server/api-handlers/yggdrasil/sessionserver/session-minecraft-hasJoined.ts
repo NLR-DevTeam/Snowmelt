@@ -1,6 +1,7 @@
 import { hasJoinedQuerySchema, type HasJoinedQuery } from '../../../api-schema.ts';
 import { getConfBoolean } from '../../../config/getter.ts';
-import { sessions } from '../../../data.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../../config/rate-limit.ts';
+import { getSessionEmail, makeSessionKey } from '../../../data.ts';
 import { db } from '../../../db/connection.ts';
 import { isPlayerAllowed } from '../../../db/table/player-access.ts';
 import { getUserProfile, queryUser } from '../../../db/table/users.ts';
@@ -15,6 +16,12 @@ export default {
 			{
 				schema: {
 					querystring: hasJoinedQuerySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
@@ -33,7 +40,8 @@ export default {
 									encodeURIComponent(query.username) +
 									'&serverId=' +
 									encodeURIComponent(query.serverId)
-							)
+							),
+							{ signal: AbortSignal.timeout(8000) }
 						);
 
 						const code = resp.status;
@@ -70,14 +78,13 @@ export default {
 					}
 				}
 
-				const key = `id=${query.serverId}&user=${query.username}`;
-				if (!sessions.has(key)) {
+				const email = getSessionEmail(makeSessionKey(query.serverId, query.username));
+				if (!email) {
 					return res.code(204).send();
 				}
 
-				const email = sessions.get(key);
 				const user = await queryUser(db, { email });
-				if (!user || user.suspended) {
+				if (!user || user.suspended || !user.email_verified) {
 					return res.code(204).send();
 				}
 

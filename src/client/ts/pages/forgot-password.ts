@@ -64,6 +64,14 @@ function validateResetPassword(showError: boolean) {
 		return false;
 	}
 
+	if (passwordField.value.length < 8) {
+		if (showError) {
+			setTextFieldError(passwordField, passwordError, '密码至少需要 8 个字符');
+		}
+
+		return false;
+	}
+
 	setTextFieldError(passwordField, passwordError);
 	return true;
 }

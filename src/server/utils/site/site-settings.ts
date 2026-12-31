@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseEnv } from 'dotenv';
-import { validateConfig } from '../../config/validator.ts';
+import { CONFIG_KEYS, validateConfig } from '../../config/validator.ts';
 import { getConfBoolean, getConfString } from '../../config/getter.ts';
 import { updateEnvFile } from '../../config/env-file.ts';
 import { repoRoot } from '../../paths.ts';
@@ -79,7 +80,7 @@ export interface SiteSettingsDefaults {
 
 const CONFIG_ERROR_MESSAGES: Record<string, string> = {
 	APP_NAME: '站点名称不能为空',
-	APP_URL: '站点地址不能为空',
+	APP_URL: '站点地址必须是 http 或 https 开头的完整地址，不能包含查询参数、片段或登录凭据',
 	SELF_REGISTRATION_EMAIL_SUFFIXES: '邮箱后缀格式不正确，请使用逗号分隔的域名',
 	SMTP_HOST: 'SMTP 主机不能为空',
 	SMTP_PORT: 'SMTP 端口必须是数字',
@@ -110,6 +111,17 @@ function formatConfigError(error: string) {
 	const [key] = error.split(' ');
 	return CONFIG_ERROR_MESSAGES[key] ?? error;
 }
+
+function readEnvFileKeys() {
+	try {
+		const content = readFileSync(path.join(repoRoot, '.env'), 'utf8');
+		return new Set(Object.keys(parseEnv(content)));
+	} catch {
+		return new Set<string>();
+	}
+}
+
+let envFileKeys = readEnvFileKeys();
 
 export function readSiteSettings(): SiteSettingsDefaults {
 	return {
@@ -299,6 +311,7 @@ export async function saveSiteSettings(
 	await updateEnvFile(path.join(repoRoot, '.env'), updates);
 	for (const [key, value] of Object.entries(updates)) {
 		process.env[key] = value;
+		envFileKeys.add(key);
 	}
 
 	return { ok: true };
@@ -316,6 +329,13 @@ export async function reloadSiteSettings(): Promise<
 	}
 
 	const parsed = parseEnv(content);
+	const parsedConfig: Record<string, string> = {};
+	for (const [key, value] of Object.entries(parsed)) {
+		if (CONFIG_KEYS.includes(key)) {
+			parsedConfig[key] = value;
+		}
+	}
+
 	const candidate: Record<string, string> = {};
 	for (const [key, value] of Object.entries(process.env)) {
 		if (value !== undefined) {
@@ -323,7 +343,12 @@ export async function reloadSiteSettings(): Promise<
 		}
 	}
 
-	Object.assign(candidate, parsed);
+	for (const key of envFileKeys) {
+		if (CONFIG_KEYS.includes(key) && !(key in parsedConfig)) {
+			delete candidate[key];
+		}
+	}
+	Object.assign(candidate, parsedConfig);
 	const configErrors = validateConfig(candidate);
 	if (configErrors.length > 0) {
 		return {
@@ -332,9 +357,15 @@ export async function reloadSiteSettings(): Promise<
 		};
 	}
 
-	for (const [key, value] of Object.entries(parsed)) {
+	for (const key of envFileKeys) {
+		if (CONFIG_KEYS.includes(key) && !(key in parsedConfig)) {
+			delete process.env[key];
+		}
+	}
+	for (const [key, value] of Object.entries(parsedConfig)) {
 		process.env[key] = value;
 	}
+	envFileKeys = new Set(Object.keys(parsedConfig));
 
 	return { ok: true, settings: readSiteSettings() };
 }

@@ -8,13 +8,13 @@ import {
 	type AccessListParams,
 	type AccessStateBody
 } from '../../api-schema.ts';
+import { EXTERNAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW } from '../../config/rate-limit.ts';
 import { db } from '../../db/connection.ts';
 import {
 	addPlayerAccessEntry,
 	listPlayerAccess,
 	removePlayerAccessEntry,
 	setPlayerAccessEnabled,
-	setPlayerAccessEntryName,
 	type AccessListType,
 	type AccessPlayerType
 } from '../../db/table/player-access.ts';
@@ -74,18 +74,24 @@ async function resolveMojangEntry(input: string): Promise<ResolvedMojangEntry | 
 export default {
 	privillege: 'admin',
 	fastifyRegistrar: app => {
-		app.get('/admin/access-list', async () => {
+		app.get(
+			'/admin/access-list',
+			{
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
+				}
+			},
+			async () => {
 			const lists = await listPlayerAccess(db);
 			const entries = Object.values(lists).flatMap(list => list.entries);
 			await Promise.all(
 				entries.map(async entry => {
 					if (entry.playerType === 'snowmelt') {
 						const user = await queryUser(db, { email: entry.identifier });
-						const playerName = user?.profile_name?.trim() || null;
-						if (playerName !== entry.playerName) {
-							entry.playerName = playerName;
-							await setPlayerAccessEntryName(db, entry.id, playerName);
-						}
+						entry.playerName = user?.profile_name?.trim() || null;
 						return;
 					}
 
@@ -96,13 +102,13 @@ export default {
 					const playerName = await queryNameByUUID(entry.identifier);
 					if (playerName) {
 						entry.playerName = playerName;
-						await setPlayerAccessEntryName(db, entry.id, playerName);
 					}
 				})
 			);
 
 			return lists;
-		});
+			}
+		);
 
 		app.put<{ Params: AccessListParams; Body: AccessStateBody }>(
 			'/admin/access-list/:type',
@@ -110,6 +116,12 @@ export default {
 				schema: {
 					params: accessListParamsSchema,
 					body: accessStateBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {
@@ -129,6 +141,12 @@ export default {
 				schema: {
 					params: accessListParamsSchema,
 					body: accessEntryBodySchema
+				},
+				config: {
+					rateLimit: {
+						max: EXTERNAL_RATE_LIMIT_MAX,
+						timeWindow: RATE_LIMIT_WINDOW
+					}
 				}
 			},
 			async (req, res) => {

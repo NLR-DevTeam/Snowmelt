@@ -1,7 +1,19 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export async function updateEnvFile(filePath: string, updates: Record<string, string>) {
+let writeQueue: Promise<void> = Promise.resolve();
+
+export function updateEnvFile(filePath: string, updates: Record<string, string>) {
+	const task = writeQueue.then(() => writeEnvFile(filePath, updates));
+	writeQueue = task.then(
+		() => undefined,
+		() => undefined
+	);
+	return task;
+}
+
+async function writeEnvFile(filePath: string, updates: Record<string, string>) {
 	let content = '';
 	let mode = 0o600;
 	try {
@@ -43,9 +55,14 @@ export async function updateEnvFile(filePath: string, updates: Record<string, st
 	}
 
 	const output = nextLines.length > 0 ? nextLines.join('\n') + '\n' : '';
-	const tempPath = path.join(path.dirname(filePath), `.env.tmp-${process.pid}-${Date.now()}`);
-	await fs.writeFile(tempPath, output, { mode });
-	await fs.rename(tempPath, filePath);
+	const tempPath = path.join(path.dirname(filePath), `.env.tmp-${process.pid}-${randomUUID()}`);
+	try {
+		await fs.writeFile(tempPath, output, { mode });
+		await fs.rename(tempPath, filePath);
+	} catch (error) {
+		await fs.unlink(tempPath).catch(() => undefined);
+		throw error;
+	}
 }
 
 function serializeEnvValue(value: string) {
